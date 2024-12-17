@@ -1,0 +1,9 @@
+GetTPBooks: {
+  shape: sequence_diagram
+  ApiUser -> BookService: acquireBook(bookID: OpenLibraryID)
+  BookService -> OpenLibrary: getBook(bookID: OpenLibraryID)
+  BookService <- OpenLibrary: book: Book
+  BookService -> BookDB: addBook(book: Book)
+  BookService <- BookDB: OK
+  ApiUser <- BookService: book: Book
+}

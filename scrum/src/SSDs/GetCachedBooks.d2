@@ -1,0 +1,7 @@
+GetCachedBooks: {
+  shape: sequence_diagram
+  ApiUser -> BookService: findBook(details: Details)
+  BookService -> BookDB: getBooks(details: Details)
+  BookService <- BookDB: books: List<Book>
+  ApiUser <- BookService: books: List<Book>
+}

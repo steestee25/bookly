@@ -1,0 +1,7 @@
+GetTPBooks: {
+  shape: sequence_diagram
+  ApiUser -> BookService: findTPBook(details: Details)
+  BookService -> OpenLibrary: findBooks(details: Details)
+  BookService <- OpenLibrary: books: List<Book>
+  ApiUser <- BookService: books: List<Book>
+}
