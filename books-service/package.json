@@ -13,9 +13,13 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@types/express-list-endpoints": "^6.0.3",
+    "@types/pg-format": "^1.0.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "pg": "^8.13.1"
+    "express-list-endpoints": "^7.1.1",
+    "pg": "^8.13.1",
+    "pg-format": "^1.0.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",

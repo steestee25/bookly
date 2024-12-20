@@ -4,9 +4,13 @@ CREATE TABLE authors (
 );
 
 CREATE TABLE books (
-  id varchar(80) primary key,
-  isbn varchar(13),
+  id varchar(20) primary key,
   title varchar(100),
   author varchar(20) references authors(id),
-  first_publish_year date
+  cover_id varchar(20)
+);
+
+CREATE TABLE isbns (
+  isbn varchar(13) primary key,
+  book varchar(20) references books(id)
 );
