@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ccsbe-ingress
+spec:
+  rules:
+    - host: books.sistema-bibliotecario-emiliano.info
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: books-svc
+                port:
+                  number: 3000
