@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: frontend-ui-svc
+spec:
+  selector:
+    app.kubernetes.io/name: frontend-ui
+  ports:
+    - port: 3000

@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: advices-postgres
+  namespace: default
+  labels:
+    app.kubernetes.io/name: advices-postgres
+spec:
+  serviceName: advices-postgres-svc
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: advices-postgres
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: advices-postgres
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: advices-postgres
+          image: advices-postgres
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: advices-postgres-secret
+                  key: postgres-password
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: advices-postgres-secret
+                  key: postgres-user
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: advices-postgres-secret
+                  key: postgres-db
+          ports:
+          - name: http
+            containerPort: 5432
+            protocol: TCP
+          volumeMounts:
+            - name: advices-postgres-db
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: advices-postgres-db
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: standard
+      resources:
+        requests:
+          storage: 0.5Gi

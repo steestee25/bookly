@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: readings-api-svc
+spec:
+  selector:
+    app.kubernetes.io/name: readings-api
+  ports:
+    - port: 3000

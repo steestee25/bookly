@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: advices-api-svc
+spec:
+  selector:
+    app.kubernetes.io/name: advices-api
+  ports:
+    - port: 3000

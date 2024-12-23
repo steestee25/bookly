@@ -6,7 +6,7 @@ const pool = new Pool({
   host: process.env.POSTGRES_HOSTNAME,
   database: process.env.POSTGRES_DB,
   password: process.env.POSTGRES_PASSWORD,
-  port: 5432,
+  port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
 });
 export default {
   pool: pool,

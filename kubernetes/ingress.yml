@@ -4,6 +4,16 @@ metadata:
   name: bookly-ingress
 spec:
   rules:
+    - host: elena-ethel-schlein.info
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-ui-svc
+                port:
+                  number: 3000
     - host: books.bookly.info
       http:
         paths:
@@ -12,5 +22,35 @@ spec:
             backend:
               service:
                 name: books-api-svc
+                port:
+                  number: 3000
+    - host: users.bookly.info
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: users-api-svc
+                port:
+                  number: 3000
+    - host: readings.bookly.info
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: readings-api-svc
+                port:
+                  number: 3000
+    - host: advices.bookly.info
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: advices-api-svc
                 port:
                   number: 3000

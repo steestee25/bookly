@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: users-api-svc
+spec:
+  selector:
+    app.kubernetes.io/name: users-api
+  ports:
+    - port: 3000

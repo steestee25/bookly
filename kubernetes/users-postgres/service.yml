@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: users-postgres-svc
+spec:
+  selector:
+    app.kubernetes.io/name: users-postgres
+  ports:
+    - port: 5432

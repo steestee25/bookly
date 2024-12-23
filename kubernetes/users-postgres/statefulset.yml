@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: users-postgres
+  namespace: default
+  labels:
+    app.kubernetes.io/name: users-postgres
+spec:
+  serviceName: users-postgres-svc
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: users-postgres
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: users-postgres
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: users-postgres
+          image: users-postgres
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: users-postgres-secret
+                  key: postgres-password
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: users-postgres-secret
+                  key: postgres-user
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: users-postgres-secret
+                  key: postgres-db
+          ports:
+          - name: http
+            containerPort: 5432
+            protocol: TCP
+          volumeMounts:
+            - name: users-postgres-db
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: users-postgres-db
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: standard
+      resources:
+        requests:
+          storage: 0.5Gi

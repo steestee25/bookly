@@ -42,6 +42,8 @@ spec:
                   key: postgres-db
             - name: POSTGRES_HOSTNAME
               value: "books-postgres-svc"
+            - name: POSTGRES_PORT
+              value: "5432"
           ports:
           - name: http
             containerPort: 3000

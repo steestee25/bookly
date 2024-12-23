@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: readings-postgres-svc
+spec:
+  selector:
+    app.kubernetes.io/name: readings-postgres
+  ports:
+    - port: 5432
