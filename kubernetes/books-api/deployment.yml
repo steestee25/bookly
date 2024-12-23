@@ -24,6 +24,24 @@ spec:
         - name: books-api
           image: books-api
           imagePullPolicy: Never
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-password
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-user
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-db
+            - name: POSTGRES_HOSTNAME
+              value: "books-postgres-svc"
           ports:
           - name: http
             containerPort: 3000

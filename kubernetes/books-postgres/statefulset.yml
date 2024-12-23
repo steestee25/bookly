@@ -23,11 +23,20 @@ spec:
           imagePullPolicy: Never
           env:
             - name: POSTGRES_PASSWORD
-              value: "bookly"
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-password
             - name: POSTGRES_USER
-              value: "bookly"
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-user
             - name: POSTGRES_DB
-              value: "books"
+              valueFrom:
+                secretKeyRef:
+                  name: books-postgres-secret
+                  key: postgres-db
           ports:
           - name: http
             containerPort: 5432
