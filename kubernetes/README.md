@@ -4,6 +4,7 @@
 
 Riassunto delle configurazioni:
 - Il fascicolo [`./ingress.yml`](./ingress.yml) contiene la dichiarazione dell'ingresso dei servizi per il super dominio `bookly.info`.
+- La cartella [`./frontend-ui`](./frontend-ui) contiene la configurazione per il microservizio `frontend-ui`.
 - La cartella [`./books-api`](./books-api) contiene la configurazione per il microservizio `books-api`.
 - La cartella [`./books-postgres`](./books-postgres) contiene la configurazione della base di dati pel microservizio `books-api`.
 - La cartella [`./users-api`](./users-api) contiene la configurazione per il microservizio `users-api`.

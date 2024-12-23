@@ -9,6 +9,7 @@ Riassunto dei contenuti del deposito:
  - La cartella [`./readings-postgres`](./readings-postgres) contiene i file per replicare la base di dati del microservizio `readings-api`.
  - La cartella [`./advices-api`](./advices-api) contiene il microservizio `advices-api` che si occupa di gestire i suggerimenti di lettura.
  - La cartella [`./advices-postgres`](./advices-postgres) contiene i file per replicare la base di dati del microservizio `advices-api`.
+ - La cartella [`./frontend-ui`](./frontend-ui) contiene il microservizio `frontend-ui` che si occupa di gestire l'interfaccia utente e parlare con gli altri servizi.
  - La cartella [`./kubernetes`](./kubernetes) contiene tutti i file per l'automazione (di kubernetes e minikube) e per il dislocamento dei servizi sull'ammasso.
  - La cartella [`./scrum`](./scrum) contiene vari file utilizzati per la gestione di processi del progetto.
  - Il file [`./README.md`](./README.md) \`e il presente manifesto di deposito.
