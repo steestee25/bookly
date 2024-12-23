@@ -19,4 +19,4 @@ Sono definiti i seguenti listati di automazione:
  - Il listato [`./mk-clean.sh`](./mk-clean.sh) elimina l'istanza di minikube.
  - Il listato [`./mk-start.sh`](./mk-start.sh) inizializza l'istanza di minikube.
  - Il listato [`./mk-stop.sh`](./mk-stop.sh) ferma l'istanza di minikube.
- - Il listato [`./mk-reset.sh`](./mk-reset.sh) riavvia minikube eliminando tutto quello che c'e' (include la fase di costruzione delle immagini.
+ - Il listato [`./mk-reset.sh`](./mk-reset.sh) riavvia minikube eliminando tutto quello che c'e' (include la fase di costruzione delle immagini).
