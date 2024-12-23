@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: books-postgres
+  namespace: default
+  labels:
+    app.kubernetes.io/name: books-postgres
+spec:
+  serviceName: books-postgres-svc
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: books-postgres
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: books-postgres
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: books-postgres
+          image: books-postgres
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_PASSWORD
+              value: "bookly"
+            - name: POSTGRES_USER
+              value: "bookly"
+            - name: POSTGRES_DB
+              value: "books"
+          ports:
+          - name: http
+            containerPort: 5432
+            protocol: TCP
+          volumeMounts:
+            - name: books-postgres-db
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: books-postgres-db
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: standard
+      resources:
+        requests:
+          storage: 0.5Gi

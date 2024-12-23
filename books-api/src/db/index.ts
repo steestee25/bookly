@@ -2,10 +2,10 @@ import {Pool} from "pg";
 import OL, {OLBook, OLEditions} from "../open_library";
 import format from 'pg-format';
 const pool = new Pool({
-  user: 'ccsbe',
-  host: 'localhost',
+  user: 'bookly',
+  host: 'books-postgres-svc',
   database: 'books',
-  password: 'ccsbe',
+  password: 'bookly',
   port: 5432,
 });
 export default {

@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: books-postgres-svc
+spec:
+  selector:
+    app.kubernetes.io/name: books-postgres
+  ports:
+    - port: 5432

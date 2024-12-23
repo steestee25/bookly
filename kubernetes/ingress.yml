@@ -4,13 +4,13 @@ metadata:
   name: ccsbe-ingress
 spec:
   rules:
-    - host: books.sistema-bibliotecario-emiliano.info
+    - host: books.bookly.info
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: books-svc
+                name: books-api-svc
                 port:
                   number: 3000

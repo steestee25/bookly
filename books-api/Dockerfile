@@ -3,6 +3,7 @@ FROM node:23-bookworm-slim AS books-service-builder
 WORKDIR /tmp
 ENV NODE_ENV=development
 COPY . .
+RUN rm -rf ./dist
 RUN npm install
 RUN npm run build
 

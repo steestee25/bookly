@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: books-api-svc
+spec:
+  selector:
+    app.kubernetes.io/name: books-api
+  ports:
+    - port: 3000
