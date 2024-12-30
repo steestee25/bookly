@@ -2,9 +2,8 @@
 import express, { Express, Request, Response } from "express";
 const bodyParser = require('body-parser');
 import dotenv from "dotenv";
-import expressListEndpoints from 'express-list-endpoints';
-
 dotenv.config();
+import expressListEndpoints from 'express-list-endpoints';
 
 const app: Express = express();
 app.use(bodyParser.json());
