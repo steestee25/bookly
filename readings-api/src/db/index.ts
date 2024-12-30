@@ -6,3 +6,133 @@ const pool = new Pool({
   password: process.env.POSTGRES_PASSWORD,
   port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
 });
+export interface UserBook {
+  userId: String,
+  bookId: String,
+  read: Boolean,
+  starred: Boolean
+};
+export interface Review {
+  userId: String,
+  bookId: String,
+  score: Number,
+  comment: String
+};
+export default {
+  pool: pool,
+  validateUserBook: (userBook: UserBook): Boolean => {
+    return (userBook.userId.length > 0) &&
+      (userBook.bookId.length > 0);
+  },
+  validateReview: (review: Review): Boolean => {
+    return (review.userId.length > 0) &&
+      (review.bookId.length > 0) &&
+      ((review.score as number) >= 1) &&
+      ((review.score as number) <= 5);
+  },
+  getBookshelfOfUser: (userId: String): Promise<UserBook[]> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM bookshelfs WHERE userId=$1", [userId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          let userBooks: UserBook[] = [];
+          results.rows.forEach(row => {
+            userBooks.push(row);
+          })
+          acc(userBooks);
+        }
+      });
+    });
+  },
+  addBookToBookshelfOfUser: (userBook: UserBook): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM bookshelfs WHERE userId=$1 AND bookId=$2", [userBook.userId, userBook.bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          if (results.rows.length > 0)
+            acc();
+          pool.query("INSERT INTO bookshelfs(userId, bookId, read, starred) VALUES ($1, $2, $3, $4)", [userBook.userId, userBook.bookId, userBook.read, userBook.starred], (error, _) => {
+            if (error) {
+              rej(error);
+            } else {
+              acc();
+            }
+          });
+        }
+      });
+    });
+  },
+  removeBookFromBookshelfOfUser: (userId: String, bookId: String): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query("DELETE FROM bookshelfs WHERE userId=$1 AND bookId=$2", [userId, bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          acc();
+        }
+      });
+    });
+  },
+  getReviewsOfUser: (userId: String): Promise<Review[]> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM reviews WHERE userId=$1", [userId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          let reviews: Review[] = [];
+          results.rows.forEach(row => {
+            reviews.push(row);
+          })
+          acc(reviews);
+        }
+      });
+    });
+  },
+  addBookReviewFromUser: (review: Review): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM reviews WHERE userId=$1 AND bookId=$2", [review.userId, review.bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          if (results.rows.length > 0)
+            acc();
+          pool.query("INSERT INTO reviews(userId, bookId, score, comment) VALUES ($1, $2, $3, $4)", [review.userId, review.bookId, review.score, review.comment], (error, results) => {
+            if (error) {
+              rej(error);
+            } else {
+              acc();
+            }
+          });
+        }
+      });
+    });
+  },
+  removeBookReviewFromUser: (userId: String, bookId: String): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query("DELETE FROM reviews WHERE userId=$1 AND bookId=$2", [userId, bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          acc();
+        }
+      });
+    });
+  },
+  getReviewsOfBook: (bookId: String): Promise<Review[]> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM reviews WHERE bookId=$1", [bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          let reviews: Review[] = [];
+          results.rows.forEach(row => {
+            reviews.push(row);
+          })
+          acc(reviews);
+        }
+      });
+    });
+  },
+};
