@@ -1,12 +1,12 @@
 // src/index.ts
+import dotenv from "dotenv";
+dotenv.config();
 import express, { Express, Request, Response } from "express";
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import HelloWorld, {HelloWorldProps} from './pages/HelloWorld';
 import html from './html';
-import dotenv from "dotenv";
 import Api from './api';
-dotenv.config();
 
 const port = process.env.PORT || 3000;
 const app: Express = express();
