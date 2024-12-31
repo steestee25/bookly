@@ -68,6 +68,33 @@ export default {
     });
   },
 
+  deleteUser: (userId: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      });
+    });
+  },
+
+  getUserPreferences: (): Promise<{ userId: string; topics: string[] }[]> => {
+    return new Promise((resolve, reject) => {
+      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
+        [],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(results.rows);
+          }
+        }
+      );
+    });
+  },
+
   validateUser: (user: User): boolean => {
     return (
       user.username.length > 0 &&

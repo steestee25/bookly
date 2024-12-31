@@ -11,6 +11,7 @@ app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
 const HTTP_CREATED = 201;
+const HTTP_NO_CONTENT = 204;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
 
@@ -33,14 +34,9 @@ app.post("/api/users/:userid", async (req: Request, res: Response) => {
 
   // Overwrite the user ID from params
   user.username = userId;
-
-  console.log(user);
-  console.log(userId);
  
   if (DB.validateUser(user)) {
-    console.log("Dentro validate");
     try {
-      console.log("Dentro try");
       const preferences = req.body.preferences || []; 
       await DB.addUser(user, preferences);
       res.status(HTTP_CREATED).json(user);
@@ -50,6 +46,31 @@ app.post("/api/users/:userid", async (req: Request, res: Response) => {
     }
   } else {
     res.status(HTTP_BAD_REQUEST).end();
+  }
+});
+
+// DELETE /api/users/:userid
+app.delete("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+
+  try {
+    await DB.deleteUser(userId);
+    res.status(HTTP_NO_CONTENT).end(); 
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+  }
+});
+
+
+// GET /api/powerload/users
+app.get("/api/powerload/users", async (req: Request, res: Response) => {
+  try {
+    const userPreferences = await DB.getUserPreferences();
+    res.json(userPreferences);
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
   }
 });
 
