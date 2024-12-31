@@ -42,6 +42,29 @@ export default {
     });
   },
 
+  getUserById: (userId: string): Promise<{ userId: string; topics: string[] } | null> => {
+    return new Promise((resolve, reject) => {
+      pool.query(
+        `SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics
+         FROM users u
+         LEFT JOIN user_preferences up ON u.username = up.userId
+         WHERE u.username = $1
+         GROUP BY u.username`,
+        [userId],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else if (results.rows.length === 0) {
+            resolve(null); 
+          } else {
+            const userWithPreferences = results.rows[0];
+            resolve(userWithPreferences);
+          }
+        }
+      );
+    });
+  },
+
   
   addUser: (user: User, preferences: string[]): Promise<void> => {
     return new Promise((resolve, reject) => {

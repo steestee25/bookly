@@ -27,6 +27,23 @@ app.get("/api/users", async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/users/:userid
+app.get("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+
+  try {
+    const userWithPreferences = await DB.getUserById(userId);
+    if (userWithPreferences) {
+      res.json(userWithPreferences);
+    } else {
+      res.status(404).json({ message: "User not found" }); 
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();  
+  }
+});
+
 // POST /api/users/:userid
 app.post("/api/users/:userid", async (req: Request, res: Response) => {
   const userId = req.params.userid;
