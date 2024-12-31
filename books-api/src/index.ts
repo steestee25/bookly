@@ -11,39 +11,71 @@ const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
+const HTTP_NOT_FOUND = 404;
+const HTTP_INTERNAL_SERVER_ERROR = 500;
+
+app.get("/api/powerload/books", async (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM books", [], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
+
 app.get("/api/authors", async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors", [], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/author/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        res.statusCode = HTTP_NOT_FOUND;
+        res.end();
+      } else {
+        res.json(results.rows[0]);
+      }
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/books", async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books", [], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/book/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        res.statusCode = HTTP_NOT_FOUND;
+        res.end();
+      } else {
+        res.json(results.rows[0]);
+      }
     }
-    res.json(results.rows);
   });
 });
 

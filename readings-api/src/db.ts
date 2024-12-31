@@ -1,4 +1,5 @@
 import {Pool} from "pg";
+import format from 'pg-format';
 const pool = new Pool({
   user: process.env.POSTGRES_USER,
   host: process.env.POSTGRES_HOSTNAME,
@@ -123,6 +124,36 @@ export default {
   getReviewsOfBook: (bookId: String): Promise<Review[]> => {
     return new Promise((acc, rej) => {
       pool.query("SELECT * FROM reviews WHERE bookId=$1", [bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          let reviews: Review[] = [];
+          results.rows.forEach(row => {
+            reviews.push(row);
+          })
+          acc(reviews);
+        }
+      });
+    });
+  },
+  getBookshelfsOfUsers: (userIds: String[]): Promise<UserBook[]> => {
+    return new Promise((acc, rej) => {
+      pool.query(format("SELECT * FROM bookshelfs WHERE userId IN %L", userIds), [], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          let userBooks: UserBook[] = [];
+          results.rows.forEach(row => {
+            userBooks.push(row);
+          })
+          acc(userBooks);
+        }
+      });
+    });
+  },
+  getReviewsOfUsers: (userIds: String[]): Promise<Review[]> => {
+    return new Promise((acc, rej) => {
+      pool.query(format("SELECT * FROM reviews WHERE userId IN %L", userIds), [], (error, results) => {
         if (error) {
           rej(error);
         } else {
