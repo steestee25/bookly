@@ -1,0 +1,11 @@
+------GET-------
+curl -X GET http://localhost:3001/api/users
+
+-----DELETE-----
+curl -X DELETE http://localhost:3001/api/users/pippo
+
+
+-----POST-------
+curl -X POST http://localhost:3001/api/users/pippo -H "Content-Type: application/json" -d '{"username": "pippo", "password": "123", "firstName": "pippo", "lastName": "Pluto", "gender": "Male", "email": "pippo@pluto"}'
+
+curl -X POST http://localhost:3001/api/users/john -H "Content-Type: application/json" -d '{"username": "john", "password": "123", "firstName": "John", "lastName": "Doe", "gender": "Male", "email": "john.doe@example.com", "preferences": ["sports", "technology"]}'

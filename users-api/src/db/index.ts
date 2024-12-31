@@ -6,3 +6,126 @@ const pool = new Pool({
   password: process.env.POSTGRES_PASSWORD,
   port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
 });
+
+export enum Gender {
+  Male = "Male",
+  Female = "Female"
+}
+
+export interface User {
+  username: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  gender: Gender;
+  email: string;
+}
+
+export interface UserPreference {
+  userId: string;
+  topic: string;
+}
+
+export default {
+  pool: pool,
+
+  getAllUsers: (): Promise<User[]> => {
+    return new Promise((resolve, reject) => {
+      pool.query("SELECT * FROM users", [], (error, results) => {
+        if (error) {
+          reject(error);
+        } else {
+          const users: User[] = results.rows;
+          resolve(users);
+        }
+      });
+    });
+  },
+
+  getUserById: (userId: string): Promise<{ userId: string; topics: string[] } | null> => {
+    return new Promise((resolve, reject) => {
+      pool.query(
+        `SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics
+         FROM users u
+         LEFT JOIN user_preferences up ON u.username = up.userId
+         WHERE u.username = $1
+         GROUP BY u.username`,
+        [userId],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else if (results.rows.length === 0) {
+            resolve(null); 
+          } else {
+            const userWithPreferences = results.rows[0];
+            resolve(userWithPreferences);
+          }
+        }
+      );
+    });
+  },
+
+  
+  addUser: (user: User, preferences: string[]): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      pool.query(
+        "INSERT INTO users (username, password, firstName, lastName, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
+        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else {
+            const preferencePromises = preferences.map((topic) => {
+              return pool.query(
+                "INSERT INTO user_preferences (userId, topic) VALUES ($1, $2)",
+                [user.username, topic]
+              );
+            });
+
+            Promise.all(preferencePromises)
+              .then(() => resolve())
+              .catch((prefError) => reject(prefError));
+          }
+        }
+      );
+    });
+  },
+
+  deleteUser: (userId: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      });
+    });
+  },
+
+  getUserPreferences: (): Promise<{ userId: string; topics: string[] }[]> => {
+    return new Promise((resolve, reject) => {
+      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
+        [],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(results.rows);
+          }
+        }
+      );
+    });
+  },
+
+  validateUser: (user: User): boolean => {
+    return (
+      user.username.length > 0 &&
+      user.password.length > 0 &&
+      user.firstName.length > 0 &&
+      user.lastName.length > 0 &&
+      user.email.length > 0 &&
+      Object.values(Gender).includes(user.gender)
+    );
+  },
+};
