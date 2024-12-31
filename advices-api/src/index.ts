@@ -16,7 +16,9 @@ const HTTP_ACCEPTED = 203;
 app.post("/api/advices", async (req: Request, res: Response) => {
   res.statusCode = HTTP_ACCEPTED;
   res.end();
-  Jobs.computeAdvices();
+  Jobs.computeAdvices().then().catch(error => {
+    console.log(error);
+  });
 });
 
 app.get("/api/advices/:userId", async (req: Request, res: Response) => {

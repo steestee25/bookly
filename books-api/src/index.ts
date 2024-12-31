@@ -81,13 +81,24 @@ app.get("/api/book/:id", (req: Request, res: Response) => {
 
 app.post("/api/books", async (req: Request, res: Response) => {
   const workID = req.body.id;
-  OL.get_work(workID).then(work => {
-    OL.get_editions(workID).then(editions => {
-      DB.ensure_author_exist(work.author)
-      .then(() => DB.insert_book_into_db(work))
-      .then(() => DB.insert_isbns_into_db(work.id, editions))
-      .then(() => res.json(work));
-    });
+  DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        OL.get_work(workID).then(work => {
+          OL.get_editions(workID).then(editions => {
+            DB.ensure_author_exist(work.author)
+            .then(() => DB.insert_book_into_db(work))
+            .then(() => DB.insert_isbns_into_db(work.id, editions))
+            .then(() => res.json(work));
+          });
+        });
+      } else {
+        res.json(results.rows[0]);
+      }
+    }
   });
 });
 

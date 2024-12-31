@@ -138,7 +138,7 @@ export default {
   },
   getBookshelfsOfUsers: (userIds: String[]): Promise<UserBook[]> => {
     return new Promise((acc, rej) => {
-      pool.query(format("SELECT * FROM bookshelfs WHERE userId IN %L", userIds), [], (error, results) => {
+      pool.query(format("SELECT * FROM bookshelfs WHERE userId IN (%L)", userIds), [], (error, results) => {
         if (error) {
           rej(error);
         } else {
@@ -153,7 +153,7 @@ export default {
   },
   getReviewsOfUsers: (userIds: String[]): Promise<Review[]> => {
     return new Promise((acc, rej) => {
-      pool.query(format("SELECT * FROM reviews WHERE userId IN %L", userIds), [], (error, results) => {
+      pool.query(format("SELECT * FROM reviews WHERE userId IN (%L)", userIds), [], (error, results) => {
         if (error) {
           rej(error);
         } else {

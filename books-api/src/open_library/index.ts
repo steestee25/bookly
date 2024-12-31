@@ -71,7 +71,7 @@ export default {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/authors/${authorID}.json`;
 
-        const reply = await fetch(url);
+      const reply = await fetch(url);
       const reply_text = await reply.text();
       const reply_json = JSON.parse(reply_text);
 

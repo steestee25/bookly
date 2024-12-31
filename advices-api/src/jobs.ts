@@ -25,7 +25,8 @@ export class Jobs {
   };
   retrieveReadings(userIds: String[]): Promise<Reading[]> {
     return new Promise((acc, rej) => {
-      fetch(`${Api.readings}/api/powerload/readings`, {body: JSON.stringify(userIds)}).then(res => res.json()).then(acc).catch(rej);
+      console.log("userIds: " + JSON.stringify(userIds));
+      fetch(`${Api.readings}/api/powerload/readings`, {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(userIds), method: 'POST'}).then(res => res.json()).then(acc).catch(rej);
     });
   };
   computeAdvices(): Promise<void> {
@@ -41,10 +42,8 @@ export class Jobs {
         ]).then(([readings]: [Reading[]]) => {
           console.log("readings: " + JSON.stringify(readings));
           acc();
-        }).catch();
-      }).catch(error => {
-        rej(error);
-      });
+        }).catch(rej);
+      }).catch(rej);
     });
   };
 };

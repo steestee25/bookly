@@ -44,13 +44,9 @@ app.get("/api/users/:userid", async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/users/:userid
-app.post("/api/users/:userid", async (req: Request, res: Response) => {
-  const userId = req.params.userid;
+// POST /api/users
+app.post("/api/users", async (req: Request, res: Response) => {
   const user = req.body;
-
-  // Overwrite the user ID from params
-  user.username = userId;
  
   if (DB.validateUser(user)) {
     try {
