@@ -6,3 +6,76 @@ const pool = new Pool({
   password: process.env.POSTGRES_PASSWORD,
   port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
 });
+
+export enum Gender {
+  Male = "Male",
+  Female = "Female"
+}
+
+export interface User {
+  username: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  gender: Gender;
+  email: string;
+}
+
+export interface UserPreference {
+  userId: string;
+  topic: string;
+}
+
+export default {
+  pool: pool,
+
+  getAllUsers: (): Promise<User[]> => {
+    return new Promise((resolve, reject) => {
+      pool.query("SELECT * FROM users", [], (error, results) => {
+        if (error) {
+          reject(error);
+        } else {
+          const users: User[] = results.rows;
+          resolve(users);
+        }
+      });
+    });
+  },
+
+  
+  addUser: (user: User, preferences: string[]): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      pool.query(
+        "INSERT INTO users (username, password, firstName, lastName, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
+        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email],
+        (error, results) => {
+          if (error) {
+            reject(error);
+          } else {
+            const preferencePromises = preferences.map((topic) => {
+              return pool.query(
+                "INSERT INTO user_preferences (userId, topic) VALUES ($1, $2)",
+                [user.username, topic]
+              );
+            });
+
+            Promise.all(preferencePromises)
+              .then(() => resolve())
+              .catch((prefError) => reject(prefError));
+          }
+        }
+      );
+    });
+  },
+
+  validateUser: (user: User): boolean => {
+    return (
+      user.username.length > 0 &&
+      user.password.length > 0 &&
+      user.firstName.length > 0 &&
+      user.lastName.length > 0 &&
+      user.email.length > 0 &&
+      Object.values(Gender).includes(user.gender)
+    );
+  },
+};
