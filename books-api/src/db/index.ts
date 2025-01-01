@@ -15,18 +15,20 @@ export default {
       pool.query("SELECT * FROM authors WHERE id=$1", [authorID], (error, results) => {
         if (error) {
           rej(error);
-        }
-        if (results.rowCount == 0) {
-          OL.get_author(authorID).then(author => {
-            pool.query("INSERT INTO authors (id, name) VALUES ($1, $2)", [author.id, author.name], (error, results) => {
-              if (error) {
-                rej(error);
-              }
-              acc();
-            });
-          });
         } else {
-          acc();
+          if (results.rowCount == 0) {
+            OL.get_author(authorID).then(author => {
+              pool.query("INSERT INTO authors (id, name) VALUES ($1, $2)", [author.id, author.name], (error, results) => {
+                if (error) {
+                  rej(error);
+                } else {
+                  acc();
+                }
+              });
+            });
+          } else {
+            acc();
+          }
         }
       });
     });
@@ -37,8 +39,9 @@ export default {
       pool.query("INSERT INTO books (id, title, author, cover_id) VALUES ($1, $2, $3, $4)", [work.id, work.title, work.author, work.cover_id], (error, results) => {
         if (error) {
           rej(error);
-        };
-        acc();
+        } else {
+          acc();
+        }
       });
     });
   },
@@ -53,8 +56,9 @@ export default {
         pool.query(format("INSERT INTO isbns (isbn, book) VALUES %L", values), [], (error, results) => {
           if (error) {
             rej(error);
+          } else {
+            acc();
           }
-          acc();
         });
       } else {
         acc();

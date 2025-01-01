@@ -144,7 +144,12 @@ export default {
         } else {
           let userBooks: UserBook[] = [];
           results.rows.forEach(row => {
-            userBooks.push(row);
+            userBooks.push({
+              userId: row.userid,
+              bookId: row.bookid,
+              read: row.read,
+              starred: row.starred
+            });
           })
           acc(userBooks);
         }
@@ -159,7 +164,12 @@ export default {
         } else {
           let reviews: Review[] = [];
           results.rows.forEach(row => {
-            reviews.push(row);
+            reviews.push({
+              userId: row.userid,
+              bookId: row.bookid,
+              score: row.score,
+              comment: row.comment
+            });
           })
           acc(reviews);
         }

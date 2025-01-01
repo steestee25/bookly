@@ -38,7 +38,6 @@ app.get("/api/bookshelf/:userId", async (req: Request, res: Response) => {
 app.post("/api/bookshelf/:userId", async (req: Request, res: Response) => {
   let userBook = req.body;
   userBook.userId = req.params.userId;
-  console.log(userBook);
   if (DB.validateUserBook(userBook)) {
     DB.addBookToBookshelfOfUser(userBook).then(() => {
       res.statusCode = HTTP_CREATED;
