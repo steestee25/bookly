@@ -8,7 +8,6 @@ attach:
 	tail -f .log
 
 stop:
-	kill $$(cat .pid)
-	rm .pid
+	if [ -f .pid ]; then kill $$(cat .pid) && rm .pid; fi
 
 restart: stop start
