@@ -98,31 +98,34 @@ export class Jobs {
       * */
       let rankedmap = new Map<String, Number>;
       books.forEach(book => {
-        rankedmap.set(book.id, 0);
+        if (localGroupsByUsers.get(userId)?.findIndex(value => value == book.id) == -1)
+          rankedmap.set(book.id, 0);
       });
       
       localGroupsByUsers.get(userId)?.forEach(bookId => {
         localGroupsByBooks.get(bookId)?.forEach(OtherUserId => {
-          readingsMap.get(OtherUserId)?.reviewed.forEach(([bookId, score]) => {
-            if (rankedmap.has(bookId)) {
-              let new_score = rankedmap.get(bookId) as number;
-              new_score = new_score + ((score as number) - 3);
-              rankedmap.set(bookId, new_score);
-            }
-          });
-          readingsMap.get(OtherUserId)?.bookshelf.forEach(([bookId, read, starred]) => {
-            if (rankedmap.has(bookId)) {
-              let new_score = rankedmap.get(bookId) as number;
-              new_score += 1;
-              if (read) {
-                new_score += 2;
+          if (userId !== OtherUserId) {
+            readingsMap.get(OtherUserId)?.reviewed.forEach(([bookId, score]) => {
+              if (rankedmap.has(bookId)) {
+                let new_score = rankedmap.get(bookId) as number;
+                new_score = new_score + ((score as number) - 3);
+                rankedmap.set(bookId, new_score);
               }
-              if (starred) {
-                new_score += 5;
+            });
+            readingsMap.get(OtherUserId)?.bookshelf.forEach(([bookId, read, starred]) => {
+              if (rankedmap.has(bookId)) {
+                let new_score = rankedmap.get(bookId) as number;
+                new_score += 1;
+                if (read) {
+                  new_score += 2;
+                }
+                if (starred) {
+                  new_score += 5;
+                }
+                rankedmap.set(bookId, new_score);
               }
-              rankedmap.set(bookId, new_score);
-            }
-          });
+            });
+          };
         });
       });
       let rankedlist: [String, Number][] = [];
