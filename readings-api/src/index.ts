@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import DB from "./db";
 import expressListEndpoints from 'express-list-endpoints';
+import Jobs from "./jobs";
 
 const app: Express = express();
 app.use(bodyParser.json());
@@ -13,6 +14,16 @@ const port = process.env.PORT || 3000;
 const HTTP_CREATED = 201;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
+
+app.post("/api/powerload/readings", async (req: Request, res: Response) => {
+  Jobs.powerloadReadings(req.body).then((readings) => {
+    res.json(readings);
+  }).catch(error => {
+    console.log(error);
+    res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+    res.end();
+  });
+});
 
 app.get("/api/bookshelf/:userId", async (req: Request, res: Response) => {
   DB.getBookshelfOfUser(req.params.userId).then(books => {
@@ -27,7 +38,6 @@ app.get("/api/bookshelf/:userId", async (req: Request, res: Response) => {
 app.post("/api/bookshelf/:userId", async (req: Request, res: Response) => {
   let userBook = req.body;
   userBook.userId = req.params.userId;
-  console.log(userBook);
   if (DB.validateUserBook(userBook)) {
     DB.addBookToBookshelfOfUser(userBook).then(() => {
       res.statusCode = HTTP_CREATED;
