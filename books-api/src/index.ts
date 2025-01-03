@@ -11,51 +11,94 @@ const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
+const HTTP_NOT_FOUND = 404;
+const HTTP_INTERNAL_SERVER_ERROR = 500;
+
+app.get("/api/powerload/books", async (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM books", [], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
+
 app.get("/api/authors", async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors", [], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/author/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        res.statusCode = HTTP_NOT_FOUND;
+        res.end();
+      } else {
+        res.json(results.rows[0]);
+      }
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/books", async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books", [], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
     }
-    res.json(results.rows);
   });
 });
 
 app.get("/api/book/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      throw error;
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        res.statusCode = HTTP_NOT_FOUND;
+        res.end();
+      } else {
+        res.json(results.rows[0]);
+      }
     }
-    res.json(results.rows);
   });
 });
 
 app.post("/api/books", async (req: Request, res: Response) => {
   const workID = req.body.id;
-  OL.get_work(workID).then(work => {
-    OL.get_editions(workID).then(editions => {
-      DB.ensure_author_exist(work.author)
-      .then(() => DB.insert_book_into_db(work))
-      .then(() => DB.insert_isbns_into_db(work.id, editions))
-      .then(() => res.json(work));
-    });
+  DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      if (results.rowCount == 0) {
+        OL.get_work(workID).then(work => {
+          OL.get_editions(workID).then(editions => {
+            DB.ensure_author_exist(work.author)
+            .then(() => DB.insert_book_into_db(work))
+            .then(() => DB.insert_isbns_into_db(work.id, editions))
+            .then(() => res.json(work));
+          });
+        });
+      } else {
+        res.json(results.rows[0]);
+      }
+    }
   });
 });
 

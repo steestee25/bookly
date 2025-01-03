@@ -12,4 +12,5 @@
 | POST /api/reviews/bybook/<bookId> | Adds a book's review |
 | DELETE /api/reviews/bybook/<bookId>/<userId> | Removes a book's review |
 | POST /api/reviews/ | Adds a review |
+| GET /api/powerload/readings | Returns user readings in form of tuple (userId, starredBooks, readBooks, reviewedBooks) |
 |||

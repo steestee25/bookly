@@ -1,0 +1,66 @@
+@all: \
+	books-api/Makefile \
+	users-api/Makefile \
+	readings-api/Makefile \
+	advices-api/Makefile \
+	books-postgres/Makefile \
+	users-postgres/Makefile \
+	readings-postgres/Makefile \
+	advices-postgres/Makefile \
+	books-api/.env \
+	users-api/.env \
+	readings-api/.env \
+	advices-api/.env
+
+%-api/Makefile: ./skel/api.Makefile
+	cp ./skel/api.Makefile $@
+
+%-postgres/Makefile: ./skel/postgres.Makefile
+	cp ./skel/postgres.Makefile $@
+
+%-api/.env: ./skel/%.env
+	cp $^ $@
+
+start:
+	make -C books-api start
+	make -C users-api start
+	make -C readings-api start
+	make -C advices-api start
+	make -C books-postgres start
+	make -C users-postgres start
+	make -C readings-postgres start
+	make -C advices-postgres start
+
+stop:
+	make -C books-api stop
+	make -C users-api stop
+	make -C readings-api stop
+	make -C advices-api stop
+	make -C books-postgres stop
+	make -C users-postgres stop
+	make -C readings-postgres stop
+	make -C advices-postgres stop
+
+restart:
+	make -C books-api restart
+	make -C users-api restart
+	make -C readings-api restart
+	make -C advices-api restart
+	make -C books-postgres restart
+	make -C users-postgres restart
+	make -C readings-postgres restart
+	make -C advices-postgres restart
+
+reset:
+	make -C books-api stop
+	make -C users-api stop
+	make -C readings-api stop
+	make -C advices-api stop
+	make -C books-postgres reset
+	make -C users-postgres reset
+	make -C readings-postgres reset
+	make -C advices-postgres reset
+	make -C books-api start
+	make -C users-api start
+	make -C readings-api start
+	make -C advices-api start
