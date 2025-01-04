@@ -169,6 +169,28 @@ app.get("/api/search", (req: Request, res: Response) => {
   }).then(works => res.json(works));
 }); 
 
+app.get("/api/topics", (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM topics", [], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
+
+app.get("/api/topics/:topic_id", (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topic_id], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
+
 const endpoints = expressListEndpoints(app);
 app.get("/api", async (req: Request, res: Response) => {
   res.json(endpoints);
