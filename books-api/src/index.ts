@@ -184,7 +184,7 @@ app.get("/api/topics", (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/topics/:topic_id", (req: Request, res: Response) => {
+app.get("/api/topic/:topic_id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topic_id], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
