@@ -64,5 +64,49 @@ export default {
         acc();
       }
     });
+  },
+  
+  //Funzione che consente di aggiungere i topic nella tabella topics
+  insert_topics_into_db: (topics: String[]): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query('SELECT name FROM topics', async (error, results) => {
+        if(error) rej(error);
+        const dbTopics = results.rows.map(e => e.name);
+        const newTopics = topics.filter(topic => !dbTopics.some(res => res === topic));
+
+        const handleNewTopic = (newTopic: String): Promise<void> => new Promise((acc, rej) => {
+          pool.query('INSERT INTO topics (name) VALUES ($1)', [newTopic], (error, results) => {
+            if(error) rej(error);
+            acc();
+          });
+        });
+
+        if(newTopics.length !== 0) {
+          await Promise.all(newTopics.map(handleNewTopic));
+        }
+        acc();
+      });
+    });
+  },
+
+  insert_links_book_topic_into_db: (workID: String, topics: String[]): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query('SELECT id FROM topics WHERE name = ANY($1)', [topics], async (error, results) => {
+        if(error) rej(error);
+        const topicsIDs = results.rows.map(e => e.id);
+
+        const handleBookTopicIDs = (workID: String, topicID: number): Promise<void> => new Promise((acc, rej) => {
+          pool.query('INSERT INTO book_topics (book_id, topic_id) VALUES ($1, $2)', [workID, topicID], (error, results) => {
+            if(error) rej(error);
+            acc();
+          });
+        });
+
+        if(topics.length !== 0) {
+          await Promise.all(topicsIDs.map(topicID => handleBookTopicIDs(workID, topicID)));
+        }
+        acc();
+      });
+    });
   }
 };

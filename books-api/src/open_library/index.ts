@@ -4,6 +4,7 @@ export interface OLBook {
   title: String;
   author: String;
   cover_id: String;
+  topics: String[];
 };
 
 export interface OLAuthor {
@@ -32,7 +33,15 @@ export interface OLSearchEntry {
   title: String,
   author_key: String,
   author_name: String,
-  cover_i: string,
+  cover_i: String,
+  subjects: String[]
+};
+
+export interface OLFilterBook {
+  author_id: String,
+  title: String,
+  isbn: String,
+  topic_id: String
 };
 
 function extract_id_from_key_url(keyUrl: String): String {
@@ -62,6 +71,7 @@ export default {
         'title': reply_json["title"],
         'author': extract_id_from_key_url(reply_json["authors"][0]["author"]["key"]),
         'cover_id': first_or_nil(reply_json["covers"]),
+        'topics': reply_json["subjects"]
       };
       acc(obj);
     });
@@ -143,10 +153,11 @@ export default {
           'id': entry.key,
           'title': entry.title,
           'author': entry.author_name,
-          'cover_id': entry.cover_i
+          'cover_id': entry.cover_i,
+          'topics': entry.subjects
         });
       })
       acc(books);
     });
   }
-}
+};

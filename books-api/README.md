@@ -8,4 +8,6 @@
 | GET /api/book/:id | Returns Book details |
 | POST /api/books | Curls TPApi to create the book described by Open Library ID (of Work) |
 | GET /api/search | Searches Books over TPApi |
+| GET /api/topics | Returns Topic list |
+| GET /api/topic/:topic_id | Returns Topic details |
 |  |  |
