@@ -92,6 +92,7 @@ app.post("/api/books", async (req: Request, res: Response) => {
             DB.ensure_author_exist(work.author)
             .then(() => DB.insert_book_into_db(work))
             .then(() => DB.insert_isbns_into_db(work.id, editions))
+            .then(() => DB.insert_topics_into_db(work.id, work.topics))
             .then(() => res.json(work));
           });
         });

@@ -64,5 +64,49 @@ export default {
         acc();
       }
     });
+  },
+
+  insert_topics_into_db: (workID: String, topics: String[]): Promise<void> => {
+    /*return new Promise((acc, rej) => {
+      const promises = topics?.map(async (topic) => {
+        try {
+          const checkQuery = "SELECT id FROM topics WHERE name = $1";
+          const checkResult = await pool.query(checkQuery, [topic]);
+  
+          if (checkResult.rowCount === 0) {
+            const insertQuery = "INSERT INTO topics (name) VALUES ($1)";
+            await pool.query(insertQuery, [topic]);
+          }
+        } catch (error) {
+          rej(error);
+          return;
+        }
+      });
+  
+      Promise.all(promises)
+        .then(() => acc())
+        .catch(rej);
+    });
+    }*/
+   return new Promise((acc, rej) => {
+     pool.query('SELECT name FROM topics', async (error, results) => {
+       if(error) rej(error)
+        const dbTopics = results.rows.map(e => e.name);
+        console.log(dbTopics);
+        const newTopics = topics.filter(topic => !dbTopics.some(res => res === topic));
+
+        const handleNewTopic = (newTopic: String): Promise<void> => new Promise((acc, rej) => {
+          pool.query('INSERT INTO topics (name) VALUES ($1)', [newTopic], (error, results) => {
+            if(error) rej(error);
+            acc();
+          });
+        });
+
+        if(newTopics.length !== 0) {
+          await Promise.all(newTopics.map(handleNewTopic));
+        }
+        acc();
+     });
+   });
   }
 };
