@@ -4,5 +4,7 @@ services:
     ports:
       - 5430:5432
     volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
     env_file: ../books-api/.env
+volumes:
+  postgres_data:
