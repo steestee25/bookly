@@ -53,7 +53,29 @@ app.get("/api/author/:id", (req: Request, res: Response) => {
 });
 
 app.get("/api/books", async (req: Request, res: Response) => {
-  DB.pool.query("SELECT * FROM books", [], (error, results) => {
+  let query = 'SELECT books.* FROM books';
+  let where_clause = '';
+
+  const title = req.query['title']
+  const author_id = req.query['author_id'];
+  const isbn = req.query['isbn'];
+  const topic_id = req.query['topic_id'];
+
+  if(title) {
+    where_clause += ` WHERE books.title = '${title}'`;
+  }
+  if(author_id) {
+    query += ` INNER JOIN (SELECT * FROM authors WHERE authors.id = '${author_id}') AS a ON books.author = a.id`;
+  }
+  if(isbn) {
+    query += ` INNER JOIN (SELECT * FROM isbns WHERE isbns.isbn = '${isbn}') AS i ON books.id = i.book`; 
+  }
+  if(topic_id) {
+    query += ` INNER JOIN (SELECT * FROM book_topics WHERE book_topics.topic_id = ${topic_id}) AS bt ON books.id = bt.book_id`;
+  }
+
+  console.log(query + where_clause + ';');
+  DB.pool.query(query + where_clause + ';', [], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
       res.end();

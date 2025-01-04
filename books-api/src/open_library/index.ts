@@ -37,6 +37,13 @@ export interface OLSearchEntry {
   subjects: String[]
 };
 
+export interface OLFilterBook {
+  author_id: String,
+  title: String,
+  isbn: String,
+  topic_id: String
+};
+
 function extract_id_from_key_url(keyUrl: String): String {
   const arr = keyUrl.split('/');
   return arr[arr.length - 1];
@@ -153,4 +160,4 @@ export default {
       acc(books);
     });
   }
-}
+};
