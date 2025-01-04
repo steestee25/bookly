@@ -26,7 +26,36 @@ app.get("/api/powerload/books", async (req: Request, res: Response) => {
 });
 
 app.get("/api/authors", async (req: Request, res: Response) => {
-  DB.pool.query("SELECT * FROM authors", [], (error, results) => {
+  const tables = [];
+  const where_clauses = [];
+  const name = req.query['name']
+  const book_id = req.query['book_id'];
+  const isbn = req.query['isbn'];
+  const topic_id = req.query['topic_id'];
+  
+  if(name) where_clauses.push(`authors.name = '${name}'`);
+  if(book_id) {
+    tables.push(['books', 'authors.id = books.author']);
+    where_clauses.push(`books.id = '${book_id}'`);
+  }
+  if(isbn) {
+    if(!tables.some(([table_name]) => table_name === 'books')) tables.push(['books', 'authors.id = books.author']);
+    tables.push(['isbns', 'books.id = isbns.book']);
+    where_clauses.push(`isbns.isbn = '${isbn}'`);
+  }
+  if(topic_id) {
+    if(!tables.some(([table_name]) => table_name === 'books')) tables.push(['books', 'authors.id = books.author']);
+    tables.push(['book_topics', 'books.id = book_topics.book_id']);
+    where_clauses.push(`book_topics.topic_id = ${topic_id}`);
+  }
+  
+  const query = 'SELECT DISTINCT authors.* FROM authors'
+              + tables.map(([table_name, table_inner_join_on]) => ` INNER JOIN ${table_name} ON ${table_inner_join_on}`).join('')
+              + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses.join(' AND ') : '');
+
+  //console.log(query);
+
+  DB.pool.query(query, [], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
       res.end();
@@ -53,7 +82,34 @@ app.get("/api/author/:id", (req: Request, res: Response) => {
 });
 
 app.get("/api/books", async (req: Request, res: Response) => {
-  DB.pool.query("SELECT * FROM books", [], (error, results) => {
+  const tables = [];
+  const where_clauses = [];
+
+  const title = req.query['title']
+  const author_id = req.query['author_id'];
+  const isbn = req.query['isbn'];
+  const topic_id = req.query['topic_id'];
+
+  if(title) where_clauses.push(`books.title = '${title}'`);
+  if(author_id) {
+    tables.push(['authors', 'books.author = authors.id']);
+    where_clauses.push(`authors.id = '${author_id}'`);
+  }
+  if(isbn) {
+    tables.push(['isbns', 'books.id = isbns.book']);
+    where_clauses.push(`isbns.isbn = '${isbn}'`);
+  }
+  if(topic_id) {
+    tables.push(['book_topics', 'books.id = book_topics.book_id']);
+    where_clauses.push(`book_topics.topic_id = ${topic_id}`);
+  }
+  
+  const query = 'SELECT DISTINCT books.* FROM books'
+              + tables.map(([table_name, table_inner_join_on]) => ` INNER JOIN ${table_name} ON ${table_inner_join_on}`).join('')
+              + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses.join(' AND ') : '');
+
+
+  DB.pool.query(query, [], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
       res.end();
@@ -62,7 +118,7 @@ app.get("/api/books", async (req: Request, res: Response) => {
     }
   });
 });
-
+            
 app.get("/api/book/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
@@ -92,6 +148,8 @@ app.post("/api/books", async (req: Request, res: Response) => {
             DB.ensure_author_exist(work.author)
             .then(() => DB.insert_book_into_db(work))
             .then(() => DB.insert_isbns_into_db(work.id, editions))
+            .then(() => DB.insert_topics_into_db(work.topics))
+            .then(() => DB.insert_links_book_topic_into_db(work.id, work.topics))
             .then(() => res.json(work));
           });
         });
@@ -110,6 +168,32 @@ app.get("/api/search", (req: Request, res: Response) => {
     'q': req.query['q'] as String,
   }).then(works => res.json(works));
 }); 
+
+app.get("/api/topics", (req: Request, res: Response) => {
+  const where_clauses = [];
+  const name = req.query['name']
+  if(name) where_clauses.push(`topics.name ILIKE '%${name}%'`);
+  const query = 'SELECT topics.* FROM topics' + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses[0] : '');
+  DB.pool.query(query, [], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
+
+app.get("/api/topic/:topic_id", (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topic_id], (error, results) => {
+    if (error) {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+    } else {
+      res.json(results.rows);
+    }
+  });
+});
 
 const endpoints = expressListEndpoints(app);
 app.get("/api", async (req: Request, res: Response) => {
