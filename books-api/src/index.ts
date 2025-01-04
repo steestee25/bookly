@@ -170,7 +170,11 @@ app.get("/api/search", (req: Request, res: Response) => {
 }); 
 
 app.get("/api/topics", (req: Request, res: Response) => {
-  DB.pool.query("SELECT * FROM topics", [], (error, results) => {
+  const where_clauses = [];
+  const name = req.query['name']
+  if(name) where_clauses.push(`topics.name ILIKE '%${name}%'`);
+  const query = 'SELECT topics.* FROM topics' + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses[0] : '');
+  DB.pool.query(query, [], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
       res.end();
