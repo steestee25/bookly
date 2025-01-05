@@ -99,6 +99,33 @@ export default {
     });
   },
 
+  updateUser: (userId: string, updates: Partial<User>): Promise<void> => {
+    const fields = Object.keys(updates);
+    const values = Object.values(updates);
+    const setQuery = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
+
+    return new Promise((acc, rej) => {
+      if (fields.length === 0) {
+        acc();
+        return;
+      }
+
+      pool.query(
+        `UPDATE users SET ${setQuery} WHERE username = $${fields.length + 1}`,
+        [...values, userId],
+        (error) => {
+          if (error) {
+            rej(error);
+          } else {
+            acc();
+          }
+        }
+      );
+    });
+  },
+
+
+
   deleteUser: (userId: string): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {

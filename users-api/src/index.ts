@@ -62,6 +62,20 @@ app.post("/api/users", async (req: Request, res: Response) => {
   }
 });
 
+// PUT /api/users/:userid
+app.put("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+  const updates = req.body;
+  try {
+    await DB.updateUser(userId, updates);
+    res.status(HTTP_NO_CONTENT).end();
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+  }
+});
+
+
 // DELETE /api/users/:userid
 app.delete("/api/users/:userid", async (req: Request, res: Response) => {
   const userId = req.params.userid;
