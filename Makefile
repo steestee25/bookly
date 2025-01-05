@@ -78,6 +78,7 @@ softreset:
 	make -C users-postgres reset
 	make -C readings-postgres reset
 	make -C advices-postgres reset
+	make -C advices-redis reset
 	make -C books-api start
 	make -C users-api start
 	make -C readings-api start
