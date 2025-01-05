@@ -9,6 +9,6 @@ CREATE TABLE users (
 
 CREATE TABLE user_preferences (
   userId VARCHAR(255) REFERENCES users(username) ON DELETE CASCADE,
-  topic VARCHAR(255) NOT NULL,
+  topic INTEGER NOT NULL,
   PRIMARY KEY (userId, topic)
 );
