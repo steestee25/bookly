@@ -54,7 +54,7 @@ app.post("/api/users/:userid", async (req: Request, res: Response) => {
  
   if (DB.validateUser(user)) {
     try {
-      const preferences = req.body.preferences.map(Number) || []; 
+      const preferences = req.body.preferences ? req.body.preferences.map(Number) : []; 
       await DB.addUser(user, preferences);
       res.status(HTTP_CREATED).json(user);
     } catch (error) {
@@ -69,18 +69,13 @@ app.post("/api/users/:userid", async (req: Request, res: Response) => {
 // PUT /api/users/:userid
 app.put("/api/users/:userid", async (req: Request, res: Response) => {
   const userId = req.params.userid;
-  const updatedUser = req.body;
-
-  if (DB.validateUser(updatedUser)) {
-    try {
-      await DB.updateUser(userId, updatedUser);
-      res.status(HTTP_NO_CONTENT).end();
-    } catch (error) {
-      console.error(error);
-      res.status(HTTP_INTERNAL_SERVER_ERROR).end();
-    }
-  } else {
-    res.status(HTTP_BAD_REQUEST).end();
+  const updates = req.body;
+  try {
+    await DB.updateUser(userId, updates);
+    res.status(HTTP_NO_CONTENT).end();
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
   }
 });
 

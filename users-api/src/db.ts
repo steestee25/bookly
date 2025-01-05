@@ -91,11 +91,20 @@ export default {
     });
   },
 
-  updateUser: (userId: string, user: Partial<User>): Promise<void> => {
+  updateUser: (userId: string, updates: Partial<User>): Promise<void> => {
+    const fields = Object.keys(updates);
+    const values = Object.values(updates);
+    const setQuery = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
+
     return new Promise((acc, rej) => {
+      if (fields.length === 0) {
+        acc();
+        return;
+      }
+
       pool.query(
-        "UPDATE users SET password = $1, firstName = $2, lastName = $3, gender = $4, email = $5 WHERE username = $6",
-        [user.password, user.firstName, user.lastName, user.gender, user.email, userId],
+        `UPDATE users SET ${setQuery} WHERE username = $${fields.length + 1}`,
+        [...values, userId],
         (error) => {
           if (error) {
             rej(error);
@@ -108,7 +117,7 @@ export default {
   },
 
   deleteUser: (userId: string): Promise<void> => {
-    return new Promise((acc, rej) => {
+  return new Promise((acc, rej) => {
       pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
         if (error) {
           rej(error);
