@@ -24,6 +24,7 @@
 start:
 	make -C advices-redis start
 	make -C books-postgres start
+	make -C books-redis start
 	make -C users-postgres start
 	make -C readings-postgres start
 	make -C advices-postgres start
@@ -34,6 +35,7 @@ start:
 
 stop:
 	make -C books-postgres stop
+	make -C books-redis stop
 	make -C users-postgres stop
 	make -C readings-postgres stop
 	make -C advices-postgres stop
@@ -45,6 +47,7 @@ stop:
 
 restart:
 	make -C books-postgres restart
+	make -C books-redis restart
 	make -C users-postgres restart
 	make -C readings-postgres restart
 	make -C advices-postgres restart
@@ -60,6 +63,7 @@ reset:
 	make -C readings-api stop
 	make -C advices-api stop
 	make -C books-postgres reset
+	make -C books-redis reset
 	make -C users-postgres reset
 	make -C readings-postgres reset
 	make -C advices-postgres reset
@@ -75,6 +79,7 @@ softreset:
 	make -C readings-api stop
 	make -C advices-api stop
 	# make -C books-postgres reset
+	# make -C books-redis reset
 	make -C users-postgres reset
 	make -C readings-postgres reset
 	make -C advices-postgres reset
