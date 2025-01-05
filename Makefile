@@ -22,34 +22,37 @@
 	cp $^ $@
 
 start:
-	make -C books-api start
-	make -C users-api start
-	make -C readings-api start
-	make -C advices-api start
+	make -C advices-redis start
 	make -C books-postgres start
 	make -C users-postgres start
 	make -C readings-postgres start
 	make -C advices-postgres start
+	make -C books-api start
+	make -C users-api start
+	make -C readings-api start
+	make -C advices-api start
 
 stop:
-	make -C books-api stop
-	make -C users-api stop
-	make -C readings-api stop
-	make -C advices-api stop
 	make -C books-postgres stop
 	make -C users-postgres stop
 	make -C readings-postgres stop
 	make -C advices-postgres stop
+	make -C advices-redis stop
+	make -C books-api stop
+	make -C users-api stop
+	make -C readings-api stop
+	make -C advices-api stop
 
 restart:
-	make -C books-api restart
-	make -C users-api restart
-	make -C readings-api restart
-	make -C advices-api restart
 	make -C books-postgres restart
 	make -C users-postgres restart
 	make -C readings-postgres restart
 	make -C advices-postgres restart
+	make -C advices-redis restart
+	make -C books-api restart
+	make -C users-api restart
+	make -C readings-api restart
+	make -C advices-api restart
 
 reset:
 	make -C books-api stop
@@ -60,6 +63,7 @@ reset:
 	make -C users-postgres reset
 	make -C readings-postgres reset
 	make -C advices-postgres reset
+	make -C advices-redis reset
 	make -C books-api start
 	make -C users-api start
 	make -C readings-api start
@@ -74,6 +78,7 @@ softreset:
 	make -C users-postgres reset
 	make -C readings-postgres reset
 	make -C advices-postgres reset
+	make -C advices-redis reset
 	make -C books-api start
 	make -C users-api start
 	make -C readings-api start
