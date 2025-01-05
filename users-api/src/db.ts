@@ -23,7 +23,7 @@ export interface User {
 
 export interface UserPreferences {
   userId: String;
-  topics: number[];
+  topics: String[];
 }
 
 export default {
@@ -31,21 +31,30 @@ export default {
 
   getAllUsers: (): Promise<User[]> => {
     return new Promise((acc, rej) => {
-      pool.query("SELECT * FROM users", [], (error, results) => {
-        if (error) {
-          rej(error);
-        } else {
-          const users: User[] = results.rows;
-          acc(users);
+      pool.query(
+        `SELECT u.username, u.password, u.firstName, u.lastName, u.gender, u.email, 
+                COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
+         FROM users u
+         LEFT JOIN user_preferences up ON u.username = up.userId
+         GROUP BY u.username`,
+        [],
+        (error, results) => {
+          if (error) {
+            rej(error);
+          } else {
+            const users: User[] = results.rows;
+            acc(users);
+          }
         }
-      });
+      );
     });
   },
 
-  getUserById: (userId: string): Promise<{ userId: string; topics: number[] } | null> => {
+  getUserById: (userId: string): Promise<User | null> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username AS "userId", ARRAY_AGG(up.topic::INTEGER) AS topics
+        `SELECT u.username, u.password, u.firstName, u.lastName, u.gender, u.email, 
+                COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.userId
          WHERE u.username = $1
@@ -55,18 +64,17 @@ export default {
           if (error) {
             rej(error);
           } else if (results.rows.length === 0) {
-            acc(null); 
+            acc(null);
           } else {
-            const userWithPreferences = results.rows[0];
-            acc(userWithPreferences);
+            const user: User = results.rows[0];
+            acc(user);
           }
         }
       );
     });
   },
-
   
-  addUser: (user: User, preferences: number[]):Promise<void> => {
+  addUser: (user: User, preferences: string[]): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query(
         "INSERT INTO users (username, password, firstName, lastName, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
@@ -91,33 +99,8 @@ export default {
     });
   },
 
-  updateUser: (userId: string, updates: Partial<User>): Promise<void> => {
-    const fields = Object.keys(updates);
-    const values = Object.values(updates);
-    const setQuery = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
-
-    return new Promise((acc, rej) => {
-      if (fields.length === 0) {
-        acc();
-        return;
-      }
-
-      pool.query(
-        `UPDATE users SET ${setQuery} WHERE username = $${fields.length + 1}`,
-        [...values, userId],
-        (error) => {
-          if (error) {
-            rej(error);
-          } else {
-            acc();
-          }
-        }
-      );
-    });
-  },
-
   deleteUser: (userId: string): Promise<void> => {
-  return new Promise((acc, rej) => {
+    return new Promise((acc, rej) => {
       pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
         if (error) {
           rej(error);
@@ -130,16 +113,15 @@ export default {
 
   getUserPreferences: (): Promise<UserPreferences[]> => {
     return new Promise((acc, rej) => {
-      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic::INTEGER) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
+      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
         [],
         (error, results) => {
           if (error) {
             rej(error);
           } else {
+            let usermap = new Map<String, UserPreferences>;
             results.rows.forEach((userPreferences: UserPreferences) => {
-              userPreferences.topics = userPreferences.topics.filter(
-                (value) => value !== undefined && value !== null
-              );
+              userPreferences.topics = userPreferences.topics.filter((value) => value !== undefined && value !== null);
             });
             acc(results.rows);
           }
@@ -159,3 +141,4 @@ export default {
     );
   },
 };
+

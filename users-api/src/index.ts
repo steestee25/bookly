@@ -44,17 +44,13 @@ app.get("/api/users/:userid", async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/users/:userid
-app.post("/api/users/:userid", async (req: Request, res: Response) => {
-  const userId = req.params.userid;
+// POST /api/users
+app.post("/api/users", async (req: Request, res: Response) => {
   const user = req.body;
-
-  // Overwrite the user ID from params
-  user.username = userId;
  
   if (DB.validateUser(user)) {
     try {
-      const preferences = req.body.preferences ? req.body.preferences.map(Number) : []; 
+      const preferences = req.body.preferences || []; 
       await DB.addUser(user, preferences);
       res.status(HTTP_CREATED).json(user);
     } catch (error) {
@@ -63,19 +59,6 @@ app.post("/api/users/:userid", async (req: Request, res: Response) => {
     }
   } else {
     res.status(HTTP_BAD_REQUEST).end();
-  }
-});
-
-// PUT /api/users/:userid
-app.put("/api/users/:userid", async (req: Request, res: Response) => {
-  const userId = req.params.userid;
-  const updates = req.body;
-  try {
-    await DB.updateUser(userId, updates);
-    res.status(HTTP_NO_CONTENT).end();
-  } catch (error) {
-    console.error(error);
-    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
   }
 });
 
@@ -112,4 +95,5 @@ app.get("/api", async (req: Request, res: Response) => {
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });
+
 
