@@ -125,9 +125,30 @@ export default {
     });
   },
 
+updateUserPreferences: (userId: string, preferences: string[]): Promise<void> => {
+  return new Promise((acc, rej) => {
+    pool.query("DELETE FROM user_preferences WHERE userId = $1", [userId], (error) => {
+      if (error) {
+        rej(error);
+        return;
+      }
+
+      const preferencePromises = preferences.map((topic) => {
+        return pool.query(
+          "INSERT INTO user_preferences (userId, topic) VALUES ($1, $2)",
+          [userId, topic]
+        );
+      });
+
+      Promise.all(preferencePromises)
+        .then(() => acc())
+        .catch((prefError) => rej(prefError));
+    });
+  });
+},
 
 
-  deleteUser: (userId: string): Promise<void> => {
+deleteUser: (userId: string): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
         if (error) {
