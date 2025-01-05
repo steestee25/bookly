@@ -191,7 +191,7 @@ class ClusterPayload:
     # Julius Evola
     self.books += ["OL717052W", "OL717051W", "OL717048W", "OL717049W"]
 
-    topics = [str(_) for _ in range(1,115)]
+    topics = [_ for _ in range(1,115)]
     self.users = []
     for idx in range(10):
       preferences = remove_duplicates(random.choices(topics, k=15))
