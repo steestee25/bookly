@@ -23,7 +23,7 @@ export interface User {
 
 export interface UserPreferences {
   userId: String;
-  topics: String[];
+  topics: number[];
 }
 
 export default {
@@ -42,10 +42,10 @@ export default {
     });
   },
 
-  getUserById: (userId: string): Promise<{ userId: string; topics: string[] } | null> => {
+  getUserById: (userId: string): Promise<{ userId: string; topics: number[] } | null> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics
+        `SELECT u.username AS "userId", ARRAY_AGG(up.topic::INTEGER) AS topics
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.userId
          WHERE u.username = $1
@@ -66,7 +66,7 @@ export default {
   },
 
   
-  addUser: (user: User, preferences: string[]): Promise<void> => {
+  addUser: (user: User, preferences: number[]):Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query(
         "INSERT INTO users (username, password, firstName, lastName, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
@@ -91,6 +91,22 @@ export default {
     });
   },
 
+  updateUser: (userId: string, user: Partial<User>): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query(
+        "UPDATE users SET password = $1, firstName = $2, lastName = $3, gender = $4, email = $5 WHERE username = $6",
+        [user.password, user.firstName, user.lastName, user.gender, user.email, userId],
+        (error) => {
+          if (error) {
+            rej(error);
+          } else {
+            acc();
+          }
+        }
+      );
+    });
+  },
+
   deleteUser: (userId: string): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query("DELETE FROM users WHERE username = $1", [userId], (error) => {
@@ -105,15 +121,16 @@ export default {
 
   getUserPreferences: (): Promise<UserPreferences[]> => {
     return new Promise((acc, rej) => {
-      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
+      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic::INTEGER) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
         [],
         (error, results) => {
           if (error) {
             rej(error);
           } else {
-            let usermap = new Map<String, UserPreferences>;
             results.rows.forEach((userPreferences: UserPreferences) => {
-              userPreferences.topics = userPreferences.topics.filter((value) => value !== undefined && value !== null);
+              userPreferences.topics = userPreferences.topics.filter(
+                (value) => value !== undefined && value !== null
+              );
             });
             acc(results.rows);
           }

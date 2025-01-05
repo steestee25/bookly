@@ -44,15 +44,37 @@ app.get("/api/users/:userid", async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/users
-app.post("/api/users", async (req: Request, res: Response) => {
+// POST /api/users/:userid
+app.post("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
   const user = req.body;
+
+  // Overwrite the user ID from params
+  user.username = userId;
  
   if (DB.validateUser(user)) {
     try {
-      const preferences = req.body.preferences || []; 
+      const preferences = req.body.preferences.map(Number) || []; 
       await DB.addUser(user, preferences);
       res.status(HTTP_CREATED).json(user);
+    } catch (error) {
+      console.error(error);
+      res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+    }
+  } else {
+    res.status(HTTP_BAD_REQUEST).end();
+  }
+});
+
+// PUT /api/users/:userid
+app.put("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+  const updatedUser = req.body;
+
+  if (DB.validateUser(updatedUser)) {
+    try {
+      await DB.updateUser(userId, updatedUser);
+      res.status(HTTP_NO_CONTENT).end();
     } catch (error) {
       console.error(error);
       res.status(HTTP_INTERNAL_SERVER_ERROR).end();
