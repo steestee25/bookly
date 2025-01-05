@@ -62,7 +62,34 @@ app.post("/api/users", async (req: Request, res: Response) => {
   }
 });
 
-// DELETE /api/users/:userid
+// PUT /api/users/:userid
+app.put("/api/users/:userid", async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+  const updates = { ...req.body };  // Crea una copia di 'req.body'
+  const preferences = updates.preferences;  // Estrai 'preferences' in una variabile separata
+
+  // Rimuovi 'preferences' dall'oggetto 'updates'
+  delete updates.preferences;
+
+  try {
+    // Aggiorna le informazioni dell'utente, passando solo i campi necessari
+    await DB.updateUser(userId, updates);
+
+    // Se sono state passate delle preferenze, aggiorna anche quelle
+    if (preferences) {
+      await DB.updateUserPreferences(userId, preferences);
+    }
+
+    res.status(HTTP_NO_CONTENT).end();
+  } catch (error) {
+    console.error(error);
+    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+  }
+});
+
+
+
+// DELETE api/users/:userid
 app.delete("/api/users/:userid", async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
@@ -95,4 +122,5 @@ app.get("/api", async (req: Request, res: Response) => {
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });
+
 

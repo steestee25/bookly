@@ -71,7 +71,7 @@ export default {
         'title': reply_json["title"],
         'author': extract_id_from_key_url(reply_json["authors"][0]["author"]["key"]),
         'cover_id': first_or_nil(reply_json["covers"]),
-        'topics': reply_json["subjects"]
+        'topics': reply_json["subjects"]||[]
       };
       acc(obj);
     });

@@ -68,3 +68,17 @@ reset:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+
+softreset:
+	make -C books-api stop
+	make -C users-api stop
+	make -C readings-api stop
+	make -C advices-api stop
+	# make -C books-postgres reset
+	make -C users-postgres reset
+	make -C readings-postgres reset
+	make -C advices-postgres reset
+	make -C books-api start
+	make -C users-api start
+	make -C readings-api start
+	make -C advices-api start
