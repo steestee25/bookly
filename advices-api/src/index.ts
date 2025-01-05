@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import DB from "./db";
 import expressListEndpoints from 'express-list-endpoints';
-import Jobs from "./jobs";
+import Cron from './cron';
 
 const app: Express = express();
 app.use(bodyParser.json());
@@ -16,7 +16,9 @@ const HTTP_ACCEPTED = 203;
 app.post("/api/advices", async (req: Request, res: Response) => {
   res.statusCode = HTTP_ACCEPTED;
   res.end();
-  Jobs.computeAdvices().then().catch(error => {
+  Cron.enqueue('computeAdvices', {}).then(job => {
+    console.log(job);
+  }).catch((error) => {
     console.log(error);
   });
 });

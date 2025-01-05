@@ -44,6 +44,12 @@ spec:
               value: "advices-postgres-svc"
             - name: POSTGRES_PORT
               value: "5432"
+            - name: BOOKS_API_ENDPOINT
+              value: "http://books-api-svc:3000"
+            - name: USERS_API_ENDPOINT
+              value: "http://users-api-svc:3000"
+            - name: READINGS_API_ENDPOINT
+              value: "http://readings-api-svc:3000"
           ports:
           - name: http
             containerPort: 3000
