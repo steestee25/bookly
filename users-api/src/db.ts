@@ -19,11 +19,12 @@ export interface User {
   lastName: string;
   gender: Gender;
   email: string;
+  preferences?: number[];  
 }
 
 export interface UserPreferences {
   userId: String;
-  topics: String[];
+  topics: number[];
 }
 
 export default {
