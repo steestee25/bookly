@@ -1,4 +1,5 @@
 import {Pool} from "pg";
+import camelCase from 'lodash.camelcase';
 import format from "pg-format";
 export interface Advice {
   userId: String,
@@ -19,10 +20,20 @@ export class DB {
     password: process.env.POSTGRES_PASSWORD,
     port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
   });
+  constructor() {
+    this.pool.on('connect', (client: any) => {
+      client.connection.on('rowDescription', (msg: any) => {
+        for (const field of msg.fields) {
+          field.name = camelCase(field.name);
+        }
+        client.activeQuery.handleRowDescription(msg);
+      })
+    });
+  }
 
   getAdvicesForUser(userId: String): Promise<Advice[]> {
     return new Promise((acc, rej) => {
-      this.pool.query("SELECT * FROM advices WHERE userId=$1", [userId], (error, results) => {
+      this.pool.query("SELECT * FROM advices WHERE user_id=$1", [userId], (error, results) => {
         if (error) {
           rej(error);
         } else {
@@ -33,7 +44,7 @@ export class DB {
   }
   deleteAllAdvicesForUsers(userIds: String[]): Promise<void> {
     return new Promise((acc, rej) => {
-      this.pool.query(format("DELETE FROM advices WHERE userId IN (%L)", userIds), [], (error, results) => {
+      this.pool.query(format("DELETE FROM advices WHERE user_id IN (%L)", userIds), [], (error, results) => {
         if (error) {
           rej(error);
         } else {
@@ -45,7 +56,7 @@ export class DB {
   insertAdvices(advices: Advice[]): Promise<void> {
     const values = advices.map(advice => [advice.userId, advice.bookId, advice.score]);
     return new Promise((acc, rej) => {
-      this.pool.query(format("INSERT INTO advices (userId, bookId, score) VALUES %L", values), [], (error, results) => {
+      this.pool.query(format("INSERT INTO advices (user_id, book_id, score) VALUES %L", values), [], (error, results) => {
         if (error) {
           rej(error);
         } else {

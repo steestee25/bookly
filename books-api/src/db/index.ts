@@ -1,4 +1,5 @@
 import {Pool} from "pg";
+import camelCase from 'lodash.camelcase';
 import OL, {OLBook, OLEditions} from "../open_library";
 import format from 'pg-format';
 const pool = new Pool({
@@ -8,6 +9,14 @@ const pool = new Pool({
   password: process.env.POSTGRES_PASSWORD,
   port: process.env.POSTGRES_PORT ? parseInt(process.env.POSTGRES_PORT, 10) : undefined
 });
+pool.on('connect', (client: any) => {
+  client.connection.on('rowDescription', (msg: any) => {
+    for (const field of msg.fields) {
+      field.name = camelCase(field.name);
+    }
+    client.activeQuery.handleRowDescription(msg);
+  })
+})
 export default {
   pool: pool,
   ensure_author_exist: (authorID: String): Promise<void> => {

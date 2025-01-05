@@ -1,10 +1,19 @@
 import {Pool} from "pg";
+import camelCase from 'lodash.camelcase';
 const pool = new Pool({
   user: process.env.POSTGRES_USER,
   host: process.env.POSTGRES_HOSTNAME,
   database: process.env.POSTGRES_DB,
   password: process.env.POSTGRES_PASSWORD,
   port: Number.parseInt(process.env.POSTGRES_PORT||"5432"),
+});
+pool.on('connect', (client: any) => {
+  client.connection.on('rowDescription', (msg: any) => {
+    for (const field of msg.fields) {
+      field.name = camelCase(field.name);
+    }
+    client.activeQuery.handleRowDescription(msg);
+  })
 });
 
 export enum Gender {
@@ -33,10 +42,10 @@ export default {
   getAllUsers: (): Promise<User[]> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.firstName, u.lastName, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
-         LEFT JOIN user_preferences up ON u.username = up.userId
+         LEFT JOIN user_preferences up ON u.username = up.user_id
          GROUP BY u.username`,
         [],
         (error, results) => {
@@ -54,10 +63,10 @@ export default {
   getUserById: (userId: string): Promise<User | null> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.firstName, u.lastName, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
-         LEFT JOIN user_preferences up ON u.username = up.userId
+         LEFT JOIN user_preferences up ON u.username = up.user_id
          WHERE u.username = $1
          GROUP BY u.username`,
         [userId],
@@ -78,7 +87,7 @@ export default {
   addUser: (user: User, preferences: string[]): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query(
-        "INSERT INTO users (username, password, firstName, lastName, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO users (username, password, first_name, last_name, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
         [user.username, user.password, user.firstName, user.lastName, user.gender, user.email],
         (error, results) => {
           if (error) {
@@ -86,7 +95,7 @@ export default {
           } else {
             const preferencePromises = preferences.map((topic) => {
               return pool.query(
-                "INSERT INTO user_preferences (userId, topic) VALUES ($1, $2)",
+                "INSERT INTO user_preferences (user_id, topic) VALUES ($1, $2)",
                 [user.username, topic]
               );
             });
@@ -127,7 +136,7 @@ export default {
 
 updateUserPreferences: (userId: string, preferences: string[]): Promise<void> => {
   return new Promise((acc, rej) => {
-    pool.query("DELETE FROM user_preferences WHERE userId = $1", [userId], (error) => {
+    pool.query("DELETE FROM user_preferences WHERE user_id = $1", [userId], (error) => {
       if (error) {
         rej(error);
         return;
@@ -135,7 +144,7 @@ updateUserPreferences: (userId: string, preferences: string[]): Promise<void> =>
 
       const preferencePromises = preferences.map((topic) => {
         return pool.query(
-          "INSERT INTO user_preferences (userId, topic) VALUES ($1, $2)",
+          "INSERT INTO user_preferences (user_id, topic) VALUES ($1, $2)",
           [userId, topic]
         );
       });
@@ -162,7 +171,7 @@ deleteUser: (userId: string): Promise<void> => {
 
   getUserPreferences: (): Promise<UserPreferences[]> => {
     return new Promise((acc, rej) => {
-      pool.query(`SELECT u.username AS "userId", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.userId GROUP BY u.username`,
+      pool.query(`SELECT u.username AS "user_id", ARRAY_AGG(up.topic) AS topics FROM users u LEFT JOIN user_preferences up ON u.username = up.user_id GROUP BY u.username`,
         [],
         (error, results) => {
           if (error) {

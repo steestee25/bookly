@@ -1,6 +1,6 @@
 CREATE TABLE advices (
-  userId VARCHAR(20),
-  bookId VARCHAR(20),
+  user_id VARCHAR(20),
+  book_id VARCHAR(20),
   score INT,
-  PRIMARY KEY (userId, bookId)
+  PRIMARY KEY (user_id, book_id)
 );
