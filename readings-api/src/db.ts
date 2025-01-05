@@ -13,15 +13,31 @@ export interface UserBook {
   read: Boolean,
   starred: Boolean
 };
+export interface UserBookPatch {
+  userId: String,
+  bookId: String,
+  read: Boolean|undefined,
+  starred: Boolean|undefined
+};
 export interface Review {
   userId: String,
   bookId: String,
   score: Number,
   comment: String
 };
+export interface ReviewPatch {
+  userId: String,
+  bookId: String,
+  score: Number|undefined,
+  comment: String|undefined
+};
 export default {
   pool: pool,
   validateUserBook: (userBook: UserBook): Boolean => {
+    return (userBook.userId.length > 0) &&
+      (userBook.bookId.length > 0);
+  },
+  validateUserBookPatch: (userBook: UserBookPatch): Boolean => {
     return (userBook.userId.length > 0) &&
       (userBook.bookId.length > 0);
   },
@@ -30,6 +46,13 @@ export default {
       (review.bookId.length > 0) &&
       ((review.score as number) >= 1) &&
       ((review.score as number) <= 5);
+  },
+  validateReviewPatch: (review: ReviewPatch): Boolean => {
+    return (review.userId.length > 0) &&
+      (review.bookId.length > 0) &&
+      (review.score === undefined
+      || (((review.score as number) >= 1)
+       && ((review.score as number) <= 5)));
   },
   getBookshelfOfUser: (userId: String): Promise<UserBook[]> => {
     return new Promise((acc, rej) => {
@@ -42,6 +65,26 @@ export default {
             userBooks.push(row);
           })
           acc(userBooks);
+        }
+      });
+    });
+  },
+  getBookOfUser: (userId: String, bookId: String): Promise<UserBook> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM bookshelfs WHERE userId=$1 AND bookId=$2", [userId, bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          if (results.rows.length > 0) {
+            acc({
+              userId: results.rows[0].userid,
+              bookId: results.rows[0].bookid,
+              read: results.rows[0].read,
+              starred: results.rows[0].starred
+            });
+          } else {
+            rej();
+          }
         }
       });
     });
@@ -61,6 +104,17 @@ export default {
               acc();
             }
           });
+        }
+      });
+    });
+  },
+  editBookInBookshelfOfUser: (userBook: UserBook): Promise<void> => {
+    return new Promise((acc, rej) => {
+      pool.query("UPDATE bookshelfs SET read=$3 AND starred=$4 WHERE userId=$1 AND bookId=$2", [userBook.userId, userBook.bookId, userBook.read, userBook.starred], (error, _) => {
+        if (error) {
+          rej(error);
+        } else {
+          acc();
         }
       });
     });
@@ -87,6 +141,26 @@ export default {
             reviews.push(row);
           })
           acc(reviews);
+        }
+      });
+    });
+  },
+  getReview: (userId: String, bookId: String): Promise<Review> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM reviews WHERE userId=$1 AND bookId=$2", [userId, bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          if (results.rows.length > 0) {
+            acc({
+              userId: results.rows[0].userid,
+              bookId: results.rows[0].bookid,
+              score: results.rows[0].score,
+              comment: results.rows[0].comment
+            });
+          } else {
+            rej();
+          }
         }
       });
     });
