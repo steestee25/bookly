@@ -2,7 +2,7 @@
 import os
 import typing
 
-def yield_all_files_in(directory: str, filter: None|typing.Callable = None) -> list[str]:
+def yield_all_files_in(directory: str, filter: None|typing.Callable = None) -> typing.Generator[str, None, None]:
   for entry in os.listdir(directory):
     path = os.path.join(directory, entry)
     if os.path.isdir(path):
@@ -34,7 +34,7 @@ def compile_diagram(file: str, options: dict[str, str]) -> str:
   output = os.path.join(options['outdir'], file.replace('.d2', '.png'))
   outdir = os.path.dirname(output)
   create_dir_if_doesnt_exist(outdir)
-  ensure_command('d2 %s %s' % (file, output))
+  ensure_command('d2 %s %s -l elk' % (file, output))
   return output
 
 if __name__ == "__main__":
