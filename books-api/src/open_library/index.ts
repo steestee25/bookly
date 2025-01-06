@@ -79,7 +79,7 @@ export default {
   get_work: (workID: String): Promise<OLBook> => {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/works/${workID}.json`;
-      const reply_json = await Cache.cache_json_request(url);
+      const reply_json = await Cache.json_request(url);
       const obj = {
         'id': workID,
         'title': reply_json["title"],
@@ -94,7 +94,7 @@ export default {
   get_author: (authorID: String): Promise<OLAuthor> => {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/authors/${authorID}.json`;
-      const reply_json = await Cache.cache_json_request(url);
+      const reply_json = await Cache.json_request(url);
       let obj = {
         'id': authorID,
         'name': reply_json["name"]
@@ -111,7 +111,7 @@ export default {
   get_editions: (workID: String): Promise<OLEditions> => {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/works/${workID}/editions.json`;
-      const reply_json = await Cache.cache_json_request(url);
+      const reply_json = await Cache.json_request(url);
       if (reply_json["entries"] !== undefined) {
         let isbns: Map<String, Number> = new Map<String, Number>;
         reply_json["entries"].map((entry: OLEditionEntry) => {
@@ -146,7 +146,7 @@ export default {
       if (params.q !== undefined) {
         url += `&q=${params.q}`;
       }
-      const reply_json = await Cache.cache_json_request(url);
+      const reply_json = await Cache.json_request(url);
       let books: OLBook[] = [];
       reply_json["docs"].map((entry: OLSearchEntry) => {
         books.push({
@@ -160,10 +160,10 @@ export default {
       acc(books);
     });
   },
-  get_cover: (coverId: number): Promise<string> => {
+  get_cover: (coverId: number): Promise<Blob> => {
     return new Promise((acc, rej) => {
       const url = `http://covers.openlibrary.org/b/id/${coverId}-L.jpg`;
-      Cache.cache_file_request(url, 'jpg').then(acc).catch(rej);
+      Cache.file_request(url, 'jpg').then(acc).catch(rej);
     });
   }
 };

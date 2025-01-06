@@ -3,7 +3,7 @@ import requests
 import abc
 import random
 import typing
-import json
+import yaml
 import sys
 
 T = typing.TypeVar('T')
@@ -259,7 +259,7 @@ if __name__ == "__main__":
   if len(sys.argv) > 1:
     configpath = sys.argv[1]
     with open(configpath) as file:
-      config = json.load(file)
+      config = yaml.load(file, Loader=yaml.Loader)
   cluster_payload = ClusterPayload(config)
   cluster_payload.load("./sims/dump.json")
   if cluster_payload.empty():

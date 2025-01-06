@@ -23,8 +23,7 @@
     "express-list-endpoints": "^7.1.1",
     "lodash.camelcase": "^4.3.0",
     "pg": "^8.13.1",
-    "pg-format": "^1.0.4",
-    "redis": "^4.7.0"
+    "pg-format": "^1.0.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",

@@ -1,9 +1,0 @@
-{
-  "gateway": {
-    "BOOKS_API_ENDPOINT": "http://books.bookly.info",
-    "USERS_API_ENDPOINT": "http://users.bookly.info",
-    "READINGS_API_ENDPOINT": "http://readings.bookly.info",
-    "ADVICES_API_ENDPOINT": "http://advices.bookly.info"
-  },
-  "seed": 0
-}

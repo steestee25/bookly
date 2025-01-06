@@ -197,11 +197,14 @@ app.get("/api/topic/:topicId", (req: Request, res: Response) => {
 });
 
 app.get("/api/covers/:coverId", async (req: Request, res: Response) => {
-  OL.get_cover(Number.parseInt(req.params.coverId)).then(path => {
-    res.sendFile(path, (err) => {
-      if (err) {
-        console.error('Error sending file:', err);
-      }
+  OL.get_cover(Number.parseInt(req.params.coverId)).then(blob => {
+    res.type(blob.type)
+    blob.arrayBuffer().then((buf) => {
+      res.send(Buffer.from(buf));
+    }).catch(err => {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+      console.log(err);
     });
   }).catch(err => {
     res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
