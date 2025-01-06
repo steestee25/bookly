@@ -17,6 +17,7 @@ function apply_type_B() {
 
 function apply_type_C() {
   NAME=$1
+  kubectl apply -f $NAME-redis/config-map.yml
   kubectl apply -f $NAME-redis/statefulset.yml
   kubectl apply -f $NAME-redis/service.yml
   kubectl apply -f $NAME-postgres/secret.yml
@@ -27,7 +28,7 @@ function apply_type_C() {
 }
 
 set -e
-apply_type_A books
+apply_type_C books
 apply_type_A users
 apply_type_A readings
 apply_type_C advices

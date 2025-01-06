@@ -24,12 +24,13 @@ function delete_type_C() {
   kubectl delete -f $NAME-postgres/secret.yml
   kubectl delete -f $NAME-redis/service.yml
   kubectl delete -f $NAME-redis/statefulset.yml
+  kubectl delete -f $NAME-redis/config-map.yml
 }
 
 set -e
 kubectl delete -f ingress.yml
 delete_type_B frontend-ui
-delete_type_A books
+delete_type_C books
 delete_type_A users
 delete_type_A readings
 delete_type_C advices
