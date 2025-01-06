@@ -1,2 +1,2 @@
-FROM redis:4.0.9 AS books-redis
+FROM redis:8.0-M02 AS books-redis
 EXPOSE 6379

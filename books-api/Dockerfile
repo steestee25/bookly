@@ -15,5 +15,6 @@ ENV NODE_ENV=production
 COPY package.json .
 COPY --from=books-service-builder /tmp/dist ./dist
 RUN npm install
+RUN apt update && apt install wget --yes
 EXPOSE 3000
 CMD ["npm", "start"]

@@ -5,7 +5,7 @@ metadata:
 data:
   master.conf: |
     bind 0.0.0.0
-    protected-mode yes
+    protected-mode no
     port 6379
     tcp-backlog 511
     timeout 0
@@ -17,3 +17,4 @@ data:
     logfile ""
   slave.conf: |
     slaveof redis-0.books-redis 6379
+    replica-read-only no
