@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: advices-redis-svc
+spec:
+  selector:
+    app.kubernetes.io/name: advices-redis
+  ports:
+    - port: 6379

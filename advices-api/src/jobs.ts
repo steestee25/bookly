@@ -168,6 +168,7 @@ export class Jobs {
         Promise.all([
           this.retrieveReadings(userIds)
         ]).then(([readings]: [Reading[]]) => {
+          console.log("readings: " + JSON.stringify(readings));
           Promise.all([
             this.buildLocalGroupsByBooks(readings),
             this.buildLocalGroupsByUsers(userIds, readings),

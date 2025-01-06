@@ -44,6 +44,10 @@ spec:
               value: "advices-postgres-svc"
             - name: POSTGRES_PORT
               value: "5432"
+            - name: REDIS_HOSTNAME
+              value: "advices-redis-svc"
+            - name: REDIS_PORT
+              value: "6379"
             - name: BOOKS_API_ENDPOINT
               value: "http://books-api-svc:3000"
             - name: USERS_API_ENDPOINT

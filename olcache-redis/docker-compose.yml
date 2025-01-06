@@ -1,0 +1,5 @@
+services:
+  redis:
+    image: redis:8.0-M02
+    ports:
+      - 6374:6379
