@@ -21,7 +21,6 @@ readings-api-svc.class: server
 advices-api-svc.class: server
 
 books-postgres-svc.class: database
-olcache-postgres-svc.class: database
 users-postgres-svc.class: database
 readings-postgres-svc.class: database
 advices-postgres-svc.class: database
@@ -38,7 +37,6 @@ advices-api-svc -> users-api-svc
 advices-api-svc -> readings-api-svc
 
 books-api-svc -> books-postgres-svc
-olcache-api-svc -> olcache-postgres-svc
 users-api-svc -> users-postgres-svc
 readings-api-svc -> readings-postgres-svc
 advices-api-svc -> advices-postgres-svc
