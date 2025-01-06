@@ -5,6 +5,7 @@ import random
 import typing
 import yaml
 import sys
+import json
 
 T = typing.TypeVar('T')
 def search(collection: list[T], predicate: typing.Callable[[T], bool]) -> tuple[int, T]|None:

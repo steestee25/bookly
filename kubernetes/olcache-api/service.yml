@@ -1,0 +1,9 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: olcache-api-svc
+spec:
+  selector:
+    app.kubernetes.io/name: olcache-api
+  ports:
+    - port: 3000

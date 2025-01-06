@@ -13,7 +13,8 @@ build-image advices-postgres
 build-image advices-redis
 build-image books-api
 build-image books-postgres
-build-image books-redis
+build-image olcache-redis
+build-image olcache-api
 build-image frontend-ui
 build-image readings-api
 build-image readings-postgres

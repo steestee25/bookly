@@ -27,10 +27,17 @@ function apply_type_C() {
   kubectl apply -f $NAME-api/service.yml
 }
 
+function apply_type_D() {
+  NAME=$1
+  kubectl apply -f $NAME/statefulset.yml
+  kubectl apply -f $NAME/service.yml
+}
+
 set -e
-apply_type_C books
+apply_type_A books
 apply_type_A users
 apply_type_A readings
 apply_type_C advices
 apply_type_B frontend-ui
+apply_type_D olcache-api
 kubectl apply -f ingress.yml

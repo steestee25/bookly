@@ -27,10 +27,17 @@ function delete_type_C() {
   kubectl delete -f $NAME-redis/config-map.yml
 }
 
+function delete_type_D() {
+  NAME=$1
+  kubectl delete -f $NAME/service.yml
+  kubectl delete -f $NAME/statefulset.yml
+}
+
 set -e
 kubectl delete -f ingress.yml
 delete_type_B frontend-ui
-delete_type_C books
+delete_type_D olcache-api
+delete_type_A books
 delete_type_A users
 delete_type_A readings
 delete_type_C advices

@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
   name: books-api-deployment
   namespace: default
@@ -7,6 +7,11 @@ metadata:
     app.kubernetes.io/name: books-api
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: books-api
@@ -39,26 +44,9 @@ spec:
               value: "books-postgres-svc"
             - name: POSTGRES_PORT
               value: "5432"
-            - name: REDIS_HOSTNAME
-              value: "books-redis-svc"
-            - name: REDIS_PORT
-              value: "6379"
-            - name: CACHE_PATH
-              value: "/var/cache/books-api-cache"
-          volumeMounts:
-            - name: books-api-cache
-              mountPath: /var/cache/books-api-cache
+            - name: OLCACHE_ENDPOINT
+              value: "http://olcache-api-svc:3000"
           ports:
           - name: http
             containerPort: 3000
             protocol: TCP
-  volumeClaimTemplates:
-  - metadata:
-      name: books-api-cache
-      annotations:
-        volume.alpha.kubernetes.io/storage-class: default
-    spec:
-      accessModes: ["ReadWriteOnce"]
-      resources:
-        requests:
-          storage: 500Mi
