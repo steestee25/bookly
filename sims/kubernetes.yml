@@ -1,0 +1,27 @@
+gateway:
+  BOOKS_API_ENDPOINT: http://books.bookly.info
+  USERS_API_ENDPOINT: http://users.bookly.info
+  READINGS_API_ENDPOINT: http://readings.bookly.info
+  ADVICES_API_ENDPOINT: http://advices.bookly.info
+seed: 0
+books:
+# Alessandro Barbero
+- OL35730354W
+- OL36889945W
+- OL38657125W
+- OL38790472W
+# Michele Bulgakov
+- OL676009W
+- OL260422W
+- OL260421W
+- OL676004W
+# Federico Nietzsche
+- OL98175W
+- OL98174W
+- OL98152W
+- OL40190325W
+# Julius Evola
+- OL717052W
+- OL717051W
+- OL717048W
+- OL717049W

@@ -1,0 +1,20 @@
+export class Cache {
+  file_request(url: string, format: string): Promise<Blob> {
+    return new Promise((acc, rej) => {
+      const endpoint = process.env.OLCACHE_ENDPOINT||"http://localhost:3004";
+      const encoded_url = Buffer.from(url).toString('base64');
+      const request_url = `${endpoint}/api/cache/${format}/${encoded_url}`;
+      fetch(request_url).then(response => response.blob()).then(acc).catch(rej);
+    });
+  }
+  json_request(url: string): Promise<any> {
+    return new Promise((acc, rej) => {
+      const endpoint = process.env.OLCACHE_ENDPOINT||"http://localhost:3004";
+      const encoded_url = Buffer.from(url).toString('base64');
+      const request_url = `${endpoint}/api/cache/json/${encoded_url}`;
+      fetch(request_url).then(response => response.json()).then(acc).catch(rej);
+    });
+  }
+};
+
+export default new Cache();

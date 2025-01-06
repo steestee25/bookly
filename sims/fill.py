@@ -3,6 +3,8 @@ import requests
 import abc
 import random
 import typing
+import yaml
+import sys
 import json
 
 T = typing.TypeVar('T')
@@ -31,8 +33,9 @@ def tracert(func):
 
 class BooksService(abc.ABC):
   def address(self, suffix: str):
-    BASEURL = "http://localhost:3000"
-    return "%s%s" % (BASEURL, suffix)
+    return "%s%s" % (self.baseurl, suffix)
+  def __init__(self, baseurl: str):
+    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_book(self, bookId: str) -> dict:
@@ -40,8 +43,9 @@ class BooksService(abc.ABC):
 
 class UsersService(abc.ABC):
   def address(self, suffix: str):
-    BASEURL = "http://localhost:3001"
-    return "%s%s" % (BASEURL, suffix)
+    return "%s%s" % (self.baseurl, suffix)
+  def __init__(self, baseurl: str):
+    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_user(self, user: dict) -> dict:
@@ -49,8 +53,9 @@ class UsersService(abc.ABC):
 
 class ReadingsService(abc.ABC):
   def address(self, suffix: str):
-    BASEURL = "http://localhost:3002"
-    return "%s%s" % (BASEURL, suffix)
+    return "%s%s" % (self.baseurl, suffix)
+  def __init__(self, baseurl: str):
+    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_book_to_shelf(self, book_to_shelf: dict) -> dict:
@@ -62,8 +67,9 @@ class ReadingsService(abc.ABC):
 
 class AdvicesService(abc.ABC):
   def address(self, suffix: str):
-    BASEURL = "http://localhost:3003"
-    return "%s%s" % (BASEURL, suffix)
+    return "%s%s" % (self.baseurl, suffix)
+  def __init__(self, baseurl: str):
+    self.baseurl = baseurl
 
   @abc.abstractmethod
   def compute_advices(self):
@@ -131,13 +137,16 @@ class Gateway(abc.ABC):
   @abc.abstractmethod
   def advices(self) -> AdvicesService:
     pass
+  def __init__(self, config: dict[str, str]) -> None:
+    self.config = config
 
 class GatewayImpl(Gateway):
-  def __init__(self) -> None:
-    self._books = BooksServiceImpl()
-    self._users = UsersServiceImpl()
-    self._readings = ReadingsServiceImpl()
-    self._advices = AdvicesServiceImpl()
+  def __init__(self, config: dict[str, str]) -> None:
+    super().__init__(config)
+    self._books = BooksServiceImpl(self.config['BOOKS_API_ENDPOINT'])
+    self._users = UsersServiceImpl(self.config['USERS_API_ENDPOINT'])
+    self._readings = ReadingsServiceImpl(self.config['READINGS_API_ENDPOINT'])
+    self._advices = AdvicesServiceImpl(self.config['ADVICES_API_ENDPOINT'])
 
   def books(self) -> BooksService:
     return self._books
@@ -149,7 +158,9 @@ class GatewayImpl(Gateway):
     return self._advices
 
 class ClusterPayload:
-  def __init__(self):
+  def __init__(self, config):
+    self.config = config
+    self.gateway = GatewayImpl(self.config['gateway'])
     self.books = []
     self.users = []
     self.bookshelfs = []
@@ -226,21 +237,33 @@ class ClusterPayload:
         self.reviews.append({"userId": user['username'], "bookId": book, "score": score, "comment": comment})
 
   def upsert(self):
-    gateway = GatewayImpl()
     for bookId in self.books:
-      print(gateway.books().add_book(bookId))
+      print(self.gateway.books().add_book(bookId))
     for user in self.users:
-      print(gateway.users().add_user(user))
+      print(self.gateway.users().add_user(user))
     for book_to_shelf in self.bookshelfs:
-      print(gateway.readings().add_book_to_shelf(book_to_shelf))
+      print(self.gateway.readings().add_book_to_shelf(book_to_shelf))
     for review in self.reviews:
-      print(gateway.readings().add_review(review))
-    print(gateway.advices().compute_advices())
+      print(self.gateway.readings().add_review(review))
+    print(self.gateway.advices().compute_advices())
 
 if __name__ == "__main__":
-  cluster_payload = ClusterPayload()
+  config = {
+    'gateway': {
+      'BOOKS_API_ENDPOINT': 'http://localhost:3000',
+      'USERS_API_ENDPOINT': 'http://localhost:3001',
+      'READINGS_API_ENDPOINT': 'http://localhost:3002',
+      'ADVICES_API_ENDPOINT': 'http://localhost:3003',
+    },
+    'seed': 0,
+  }
+  if len(sys.argv) > 1:
+    configpath = sys.argv[1]
+    with open(configpath) as file:
+      config = yaml.load(file, Loader=yaml.Loader)
+  cluster_payload = ClusterPayload(config)
   cluster_payload.load("./sims/dump.json")
   if cluster_payload.empty():
     cluster_payload.generate_new(seed=0)
-    cluster_payload.dump("./sims/dump.json")
+  cluster_payload.dump("./sims/dump.json")
   cluster_payload.upsert()

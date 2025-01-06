@@ -211,32 +211,40 @@ export default {
   },
   getBookshelfsOfUsers: (userIds: String[]): Promise<UserBook[]> => {
     return new Promise((acc, rej) => {
-      pool.query(format("SELECT * FROM bookshelfs WHERE user_id IN (%L)", userIds), [], (error, results) => {
-        if (error) {
-          rej(error);
-        } else {
-          let userBooks: UserBook[] = [];
-          results.rows.forEach(row => {
-            userBooks.push(row);
-          })
-          acc(userBooks);
-        }
-      });
+      if (userIds.length > 0) {
+        pool.query(format("SELECT * FROM bookshelfs WHERE user_id IN (%L)", userIds), [], (error, results) => {
+          if (error) {
+            rej(error);
+          } else {
+            let userBooks: UserBook[] = [];
+            results.rows.forEach(row => {
+              userBooks.push(row);
+            })
+            acc(userBooks);
+          }
+        });
+      } else {
+        acc(new Array);
+      }
     });
   },
   getReviewsOfUsers: (userIds: String[]): Promise<Review[]> => {
     return new Promise((acc, rej) => {
-      pool.query(format("SELECT * FROM reviews WHERE user_id IN (%L)", userIds), [], (error, results) => {
-        if (error) {
-          rej(error);
-        } else {
-          let reviews: Review[] = [];
-          results.rows.forEach(row => {
-            reviews.push(row);
-          })
-          acc(reviews);
-        }
-      });
+      if (userIds.length > 0) {
+        pool.query(format("SELECT * FROM reviews WHERE user_id IN (%L)", userIds), [], (error, results) => {
+          if (error) {
+            rej(error);
+          } else {
+            let reviews: Review[] = [];
+            results.rows.forEach(row => {
+              reviews.push(row);
+            })
+            acc(reviews);
+          }
+        });
+      } else {
+        acc(new Array);
+      }
     });
   },
 };

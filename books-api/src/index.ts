@@ -6,6 +6,7 @@ dotenv.config();
 import DB from "./db";
 import OL from "./open_library";
 import expressListEndpoints from 'express-list-endpoints';
+import Cache from "./cache";
 
 const app: Express = express();
 app.use(bodyParser.json());
@@ -184,14 +185,31 @@ app.get("/api/topics", (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/topic/:topic_id", (req: Request, res: Response) => {
-  DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topic_id], (error, results) => {
+app.get("/api/topic/:topicId", (req: Request, res: Response) => {
+  DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topicId], (error, results) => {
     if (error) {
       res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
     }
+  });
+});
+
+app.get("/api/covers/:coverId", async (req: Request, res: Response) => {
+  OL.get_cover(Number.parseInt(req.params.coverId)).then(blob => {
+    res.type(blob.type)
+    blob.arrayBuffer().then((buf) => {
+      res.send(Buffer.from(buf));
+    }).catch(err => {
+      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.end();
+      console.log(err);
+    });
+  }).catch(err => {
+    res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+    res.end();
+    console.log(err);
   });
 });
 

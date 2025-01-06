@@ -44,6 +44,8 @@ spec:
               value: "books-postgres-svc"
             - name: POSTGRES_PORT
               value: "5432"
+            - name: OLCACHE_ENDPOINT
+              value: "http://olcache-api-svc:3000"
           ports:
           - name: http
             containerPort: 3000

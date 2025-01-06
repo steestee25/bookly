@@ -13,6 +13,7 @@ Riassunto delle configurazioni:
 - La cartella [`./readings-postgres`](./readings-postgres) contiene la configurazione della base di dati pel microservizio `readings-api`.
 - La cartella [`./advices-api`](./advices-api) contiene la configurazione per il microservizio `advices-api`.
 - La cartella [`./advices-postgres`](./advices-postgres) contiene la configurazione della base di dati pel microservizio `advices-api`.
+- La cartella [`./advices-redis`](./advices-redis) contiene la configurazione di Redis pel microservizio `advices-api`.
 
 # Listati
 

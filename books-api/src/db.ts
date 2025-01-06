@@ -1,6 +1,6 @@
 import {Pool} from "pg";
 import camelCase from 'lodash.camelcase';
-import OL, {OLBook, OLEditions} from "../open_library";
+import OL, {OLBook, OLEditions} from "./open_library";
 import format from 'pg-format';
 const pool = new Pool({
   user: process.env.POSTGRES_USER,

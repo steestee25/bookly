@@ -1,0 +1,58 @@
+direction: right
+classes: {
+  server: {
+    shape: image
+    icon: https://icons.terrastruct.com/tech/022-server.svg
+  }
+  database: {
+    shape: image
+    icon: https://icons.terrastruct.com/essentials/117-database.svg
+  }
+  user-agent: {
+    shape: image
+    icon: https://icons.terrastruct.com/tech/laptop.svg
+  }
+}
+
+books-api-svc.class: server
+olcache-api-svc.class: server
+users-api-svc.class: server
+readings-api-svc.class: server
+advices-api-svc.class: server
+
+books-postgres-svc.class: database
+olcache-postgres-svc.class: database
+users-postgres-svc.class: database
+readings-postgres-svc.class: database
+advices-postgres-svc.class: database
+
+olcache-redis-svc.class: database
+advices-redis-svc.class: database
+
+frontend-ui-svc.class: server
+user.class: user-agent
+
+books-api-svc -> olcache-api-svc
+advices-api-svc -> books-api-svc
+advices-api-svc -> users-api-svc
+advices-api-svc -> readings-api-svc
+
+books-api-svc -> books-postgres-svc
+olcache-api-svc -> olcache-postgres-svc
+users-api-svc -> users-postgres-svc
+readings-api-svc -> readings-postgres-svc
+advices-api-svc -> advices-postgres-svc
+
+olcache-api-svc -> olcache-redis-svc
+advices-api-svc -> advices-redis-svc
+
+frontend-ui-svc -> books-api-svc
+frontend-ui-svc -> users-api-svc
+frontend-ui-svc -> readings-api-svc
+frontend-ui-svc -> advices-api-svc
+
+user -> frontend-ui-svc
+user -> books-api-svc
+user -> users-api-svc
+user -> readings-api-svc
+user -> advices-api-svc
