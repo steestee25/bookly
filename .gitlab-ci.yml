@@ -9,7 +9,7 @@ workflow:
 
 variables:
   DOCKER_TLS_CERTDIR: "/certs"
-  GIT_CLONE_PATH: '$CI_BUILDS_DIR/$CI_PROJECT_NAME/$CI_PIPELINE_ID/job_$CI_JOB_ID'
+  #GIT_CLONE_PATH: '$CI_BUILDS_DIR/$CI_PROJECT_NAME/$CI_PIPELINE_ID/job_$CI_JOB_ID'
 
 stages:
   - build
