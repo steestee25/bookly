@@ -10,7 +10,6 @@ workflow:
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_DRIVER: overlay2
-  CI_REGISTRY: "registry.gitlab.com"
 
 stages:
   - build
@@ -21,7 +20,7 @@ stages:
   services:
     - docker:dind
   script:
-    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN registry.gitlab.com
     - docker build $CONTAINER_NAME -t $CONTAINER_NAME:$CI_COMMIT_REF_NAME
     - docker push $CONTAINER_NAME
 
