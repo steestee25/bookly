@@ -1,0 +1,86 @@
+image: maven:3.9.4-amazoncorretto-17-debian-bookworm
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "12-ci-cd"
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_DRIVER: overlay2
+  CONTAINER_IMAGE: $CI_REGISTRY_IMAGE
+
+stages:
+  - build
+
+.docker-build:
+  stage: build
+  image: docker:stable 
+  services:
+    - docker:dind
+  script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+    - docker build $CONTAINER_NAME -t $CONTAINER_NAME:$CI_COMMIT_REF_NAME
+    - docker push $CONTAINER_NAME
+
+build-books-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: books-api
+
+build-users-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-api
+
+build-readings-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-api
+
+build-advices-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-api
+
+build-olcache-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-api
+
+build-advices-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-redis
+
+build-olcache-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-redis
+
+build-books-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: books-postgres
+
+build-users-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-postgres
+
+build-readings-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-postgres
+
+build-advices-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-postgres
+
+build-frontend-ui:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: frontend-ui
