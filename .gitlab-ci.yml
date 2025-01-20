@@ -25,7 +25,7 @@ stages:
     - docker build $CONTAINER_NAME -t $CONTAINER_IMAGE:$CI_COMMIT_REF_NAME
     - docker push $CONTAINER_IMAGE:$CI_COMMIT_REF_NAME
   variables:
-    CONTAINER_IMAGE: $CI_REGISTRY/frefolli/cc/$CONTAINER_NAME
+    CONTAINER_IMAGE: $CI_REGISTRY/frefolli/cloud-computing-project-unimib/$CONTAINER_NAME
 
 build-books-api:
   extends: .docker-build
