@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: frontend-ui
-          image: frontend-ui
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/frontend-ui
+          imagePullPolicy: IfNotPresent
           env:
             - name: BOOKS_API_ENDPOINT
               value: "http://books-api-svc:3000"

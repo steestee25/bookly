@@ -19,8 +19,8 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: users-postgres
-          image: users-postgres
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/users-postgres
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

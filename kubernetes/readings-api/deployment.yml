@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: readings-api
-          image: readings-api
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/readings-api
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
