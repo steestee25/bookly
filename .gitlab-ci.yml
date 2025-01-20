@@ -32,57 +32,57 @@ build-books-api:
   variables:
     CONTAINER_NAME: books-api
 
-# build-users-api:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: users-api
+build-users-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-api
 
-# build-readings-api:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: readings-api
+build-readings-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-api
 
-# build-advices-api:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: advices-api
+build-advices-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-api
 
-# build-olcache-api:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: olcache-api
+build-olcache-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-api
 
-# build-advices-redis:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: advices-redis
+build-advices-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-redis
 
-# build-olcache-redis:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: olcache-redis
+build-olcache-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-redis
 
-# build-books-postgres:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: books-postgres
+build-books-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: books-postgres
 
-# build-users-postgres:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: users-postgres
+build-users-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-postgres
 
-# build-readings-postgres:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: readings-postgres
+build-readings-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-postgres
 
-# build-advices-postgres:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: advices-postgres
+build-advices-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-postgres
 
-# build-frontend-ui:
-#   extends: .docker-build
-#   variables:
-#     CONTAINER_NAME: frontend-ui
+build-frontend-ui:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: frontend-ui
