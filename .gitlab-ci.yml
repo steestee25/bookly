@@ -23,7 +23,7 @@ stages:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   script:
     - docker build $CONTAINER_NAME -t $CONTAINER_IMAGE:$CI_COMMIT_REF_NAME
-    - docker push $CONTAINER_IMAGE
+    - docker push $CONTAINER_IMAGE:$CI_COMMIT_REF_NAME
   variables:
     CONTAINER_IMAGE: $CI_REGISTRY/frefolli/cc/$CONTAINER_NAME
 
