@@ -8,19 +8,20 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "12-ci-cd"
 
 variables:
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
 
 stages:
   - build
 
 .docker-build:
   stage: build
-  image: docker:stable 
+  image: docker:24.0.5
   services:
-    - docker:dind
+    - docker:24.0.5-dind
+  before_script:
+    - mkdir -p $HOME/.docker
+    - echo $DOCKER_AUTH_CONFIG > $HOME/.docker/config.json
   script:
-    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN registry.gitlab.com
     - docker build $CONTAINER_NAME -t $CONTAINER_NAME:$CI_COMMIT_REF_NAME
     - docker push $CONTAINER_NAME
 
