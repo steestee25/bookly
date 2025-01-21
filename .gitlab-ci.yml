@@ -113,9 +113,9 @@ deploy:
     - mkdir -p ~/.ssh
     - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
   variables:
-    - DISTDIR: bookly-$CI_COMMIT_REF_NAME
-    - DISTTAR: $DISTDIR.tar
-    - DISTTARGZ: $DISTDIR.tar.gz
+    DISTDIR: bookly-$CI_COMMIT_REF_NAME
+    DISTTAR: $DISTDIR.tar
+    DISTTARGZ: $DISTDIR.tar.gz
   script:
     - cp -r ./kubernetes $DISTDIR
     - tar cvf $DISTTAR $DISTDIR
