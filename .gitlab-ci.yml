@@ -1,0 +1,128 @@
+image: maven:3.9.4-amazoncorretto-17-debian-bookworm
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  #SSH_HOST, SSH_PORT, SSH_USER
+  #GIT_CLONE_PATH: '$CI_BUILDS_DIR/$CI_PROJECT_NAME/$CI_PIPELINE_ID/job_$CI_JOB_ID'
+
+stages:
+  - build
+  - deploy
+
+.docker-build:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+  script:
+    - docker build $CONTAINER_NAME -t $CONTAINER_IMAGE
+    - docker push $CONTAINER_IMAGE
+  variables:
+    CONTAINER_IMAGE: $CI_REGISTRY/frefolli/cloud-computing-project-unimib/$CONTAINER_NAME
+
+build-books-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: books-api
+
+build-users-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-api
+
+build-readings-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-api
+
+build-advices-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-api
+
+build-olcache-api:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-api
+
+build-advices-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-redis
+
+build-olcache-redis:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: olcache-redis
+
+build-books-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: books-postgres
+
+build-users-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: users-postgres
+
+build-readings-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: readings-postgres
+
+build-advices-postgres:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: advices-postgres
+
+build-frontend-ui:
+  extends: .docker-build
+  variables:
+    CONTAINER_NAME: frontend-ui
+
+deploy:
+  stage: deploy
+  needs:
+    - job: build-books-api
+    - job: build-users-api
+    - job: build-readings-api
+    - job: build-advices-api
+    - job: build-olcache-api
+    - job: build-advices-redis
+    - job: build-olcache-redis
+    - job: build-books-postgres
+    - job: build-users-postgres
+    - job: build-readings-postgres
+    - job: build-advices-postgres
+    - job: build-frontend-ui
+  before_script:
+    #- apt-get update -qq
+    #- apt-get install -qq git
+    - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+    - eval $(ssh-agent -s)
+    - chmod 400 "$SSH_PRIVATE_KEY"
+    - ssh-add "$SSH_PRIVATE_KEY"
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "HOST *" > ~/.ssh/config
+    - echo "StrictHostKeyChecking no" >> ~/.ssh/config
+  variables:
+    DISTDIR: bookly
+    DISTTAR: $DISTDIR.tar
+    DISTTARGZ: $DISTDIR.tar.gz
+  script:
+    - cp -r ./kubernetes $DISTDIR
+    - tar cvf $DISTTAR $DISTDIR
+    - gzip $DISTTAR
+    - echo scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
+    - scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
+    - echo ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"

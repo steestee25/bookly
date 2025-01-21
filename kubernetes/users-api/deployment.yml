@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: users-api
-          image: users-api
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/users-api
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

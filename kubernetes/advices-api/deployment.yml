@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: advices-api
-          image: advices-api
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/advices-api
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
