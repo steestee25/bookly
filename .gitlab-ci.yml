@@ -9,10 +9,12 @@ workflow:
 
 variables:
   DOCKER_TLS_CERTDIR: "/certs"
+  #SSH_HOST, SSH_PORT, SSH_USER
   #GIT_CLONE_PATH: '$CI_BUILDS_DIR/$CI_PROJECT_NAME/$CI_PIPELINE_ID/job_$CI_JOB_ID'
 
 stages:
   - build
+  - deploy
 
 .docker-build:
   stage: build
@@ -86,3 +88,37 @@ build-frontend-ui:
   extends: .docker-build
   variables:
     CONTAINER_NAME: frontend-ui
+
+deploy:
+  stage: deploy
+  needs:
+    - job: build-books-api
+    - job: build-users-api
+    - job: build-readings-api
+    - job: build-advices-api
+    - job: build-olcache-api
+    - job: build-advices-redis
+    - job: build-olcache-redis
+    - job: build-books-postgres
+    - job: build-users-postgres
+    - job: build-readings-postgres
+    - job: build-advices-postgres
+    - job: build-frontend-ui
+  before_script:
+    #- apt-get update -qq
+    #- apt-get install -qq git
+    - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$SSH_PRIVATE_KEY")
+    - mkdir -p ~/.ssh
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+  variables:
+    - DISTDIR: bookly-$CI_COMMIT_REF_NAME
+    - DISTTAR: $DISTDIR.tar
+    - DISTTARGZ: $DISTDIR.tar.gz
+  script:
+    - cp -r ./kubernetes $DISTDIR
+    - tar cvf $DISTTAR $DISTDIR
+    - gzip $DISTTAR
+    - scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
