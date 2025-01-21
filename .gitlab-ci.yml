@@ -123,8 +123,7 @@ deploy:
     - cp -r ./kubernetes $DISTDIR
     - tar cvf $DISTTAR $DISTDIR
     - gzip $DISTTAR
-    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "echo ciao"
-    # -echo scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
-    # -scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
-    # -echo ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
-    # -ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
+    - echo scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
+    - scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
+    - echo ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ"
