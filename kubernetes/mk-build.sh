@@ -1,7 +1,9 @@
 #!/bin/bash
+BASE_IMAGE_NAME=registry.gitlab.com/frefolli/cloud-computing-project-unimib
+
 function build-image() {
   IMAGE=$1
-  docker build ../$IMAGE/ --tag $IMAGE
+  docker build ../$IMAGE/ --tag $BASE_IMAGE_NAME/$IMAGE:latest
 }
 
 set -e

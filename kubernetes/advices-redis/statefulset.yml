@@ -19,8 +19,8 @@ spec:
       terminationGracePeriodSeconds: 30
       initContainers:
       - name: init-redis
-        image: advices-redis
-        imagePullPolicy: Never
+        image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/advices-redis
+        imagePullPolicy: IfNotPresent
         command:
         - bash
         - "-c"
@@ -43,8 +43,8 @@ spec:
           mountPath: /mnt/config-map
       containers:
       - name: redis
-        image: advices-redis
-        imagePullPolicy: Never
+        image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/advices-redis
+        imagePullPolicy: IfNotPresent
         command: ["redis-server"]
         args: ["/etc/redis.conf"]
         ports:
