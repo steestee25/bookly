@@ -16,6 +16,7 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
 
 
+
 // GET /api/users
 app.get("/api/users", async (req: Request, res: Response) => {
   try {

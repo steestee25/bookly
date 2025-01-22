@@ -28,6 +28,7 @@ export interface User {
   lastName: string;
   gender: Gender;
   email: string;
+  admin: boolean, 
   preferences?: number[];  
 }
 
@@ -42,7 +43,7 @@ export default {
   getAllUsers: (): Promise<User[]> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, u.admin,
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.user_id
@@ -63,7 +64,7 @@ export default {
   getUserById: (userId: string): Promise<User | null> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, u.admin,
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.user_id
@@ -87,8 +88,8 @@ export default {
   addUser: (user: User, preferences: string[]): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query(
-        "INSERT INTO users (username, password, first_name, last_name, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
-        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email],
+        "INSERT INTO users (username, password, first_name, last_name, gender, email, admin) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email, user.admin],
         (error, results) => {
           if (error) {
             rej(error);

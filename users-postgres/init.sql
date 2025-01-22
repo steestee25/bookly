@@ -4,7 +4,8 @@ CREATE TABLE users (
   first_name VARCHAR(255) NOT NULL,
   last_name VARCHAR(255) NOT NULL,
   gender VARCHAR(50) NOT NULL CHECK (gender IN ('Male', 'Female')),
-  email VARCHAR(255) NOT NULL UNIQUE
+  email VARCHAR(255) NOT NULL UNIQUE,
+  admin BOOLEAN NOT NULL
 );
 
 CREATE TABLE user_preferences (
