@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import DB from "./db";
 import expressListEndpoints from 'express-list-endpoints';
+import jwt from "jsonwebtoken";
 
 const app: Express = express();
 app.use(bodyParser.json());
@@ -15,6 +16,59 @@ const HTTP_NO_CONTENT = 204;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
 
+// POST /api/login
+app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { username, password } = req.body;
+
+    // Esegue la logica per verificare le credenziali e genera il token JWT
+    const user = await DB.getUserById(username);
+    if (!user || user.password !== password) {
+      res.status(401).json({ message: "Invalid credentials" });
+      return;
+    }
+
+    // Se le credenziali sono corrette, crea un JWT e lo invia
+    const token = generateJwt(user.username); 
+	
+    res.json({ message: 'Login successful', token });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Funzione per generare un token JWT
+const generateJwt = (username: string): string => {
+  const payload = { username };  // I dati da includere nel JWT
+  const secretKey = process.env.JWT_SECRET || 'your-secret-key';  // La chiave segreta per firmare il JWT 
+  const options = { expiresIn: '30m' };  // Imposta la durata del token 
+
+  // Genera e restituisce il JWT
+  return jwt.sign(payload, secretKey, options);
+};
+
+// Middleware per proteggere endpoint con JWT
+const authenticateJWT = (req: Request, res: Response, next: Function): void => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    res.status(401).json({ message: "Authorization header missing" });
+    return;
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded) => {
+    if (err) {
+      res.status(403).json({ message: "Invalid or expired token" });
+      return;
+    }
+
+    req.user = decoded as { username: string; admin: boolean };
+    next();
+  });
+};
 
 
 // GET /api/users
