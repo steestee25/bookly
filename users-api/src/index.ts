@@ -142,12 +142,11 @@ app.post("/api/users", async (req: Request, res: Response) => {
 });
 
 // PUT /api/users/:userid
-app.put("/api/users/:userid", async (req: Request, res: Response) => {
+app.put("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
-  const updates = { ...req.body };  // Crea una copia di 'req.body'
-  const preferences = updates.preferences;  // Estrai 'preferences' in una variabile separata
+  const updates = { ...req.body };  
+  const preferences = updates.preferences;  
 
-  // Rimuovi 'preferences' dall'oggetto 'updates'
   delete updates.preferences;
 
   try {
@@ -167,9 +166,8 @@ app.put("/api/users/:userid", async (req: Request, res: Response) => {
 });
 
 
-
 // DELETE api/users/:userid
-app.delete("/api/users/:userid", async (req: Request, res: Response) => {
+app.delete("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {
