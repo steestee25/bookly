@@ -29,7 +29,7 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
     }
 
     // Se le credenziali sono corrette, crea un JWT e lo invia
-    const token = generateJwt(user.username, user.admin); 
+    const token = generateUserJwt(user.username, user.admin); 
 	
     res.json({ message: 'Login successful', token, isAdmin: user.admin }); // utile per frontend 
   } catch (error) {
