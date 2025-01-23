@@ -20,18 +20,19 @@ const HTTP_INTERNAL_SERVER_ERROR = 500;
 app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, password } = req.body;
-
-    // Esegue la logica per verificare le credenziali e genera il token JWT
     const user = await DB.getUserById(username);
+
     if (!user || user.password !== password) {
       res.status(401).json({ message: "Invalid credentials" });
       return;
     }
 
-    // Se le credenziali sono corrette, crea un JWT e lo invia
-    const token = generateJwt(user.username, user.admin); 
-	
-    res.json({ message: 'Login successful', token, isAdmin: user.admin }); // utile per frontend 
+    const token = generateUserJwt(user.username, user.admin);
+    res.json({ 
+      message: 'Login successful', 
+      token, 
+      isAdmin: user.admin 
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal server error' });
@@ -39,12 +40,25 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
 });
 
 // Funzione per generare un token JWT
-const generateJwt = (username: string, admin: boolean): string => {
-  const payload = { username, admin };  // I dati da includere nel JWT
-  const secretKey = process.env.MASTER_TOKEN_KEY || 'your-secret-key';  // La chiave segreta per firmare il JWT 
-  const options = { expiresIn: '30m' };  // Imposta la durata del token 
+// User Login Token (30 minutes)
+const generateUserJwt = (username: string, admin: boolean): string => {
+  const payload = { 
+    username, 
+    admin,
+    type: 'user'
+  };
+  const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+  const options = { expiresIn: '30m' };
+  return jwt.sign(payload, secretKey, options);
+};
 
-  // Genera e restituisce il JWT
+// API-to-API Token (5 minutes)
+const generateApiJwt = (): string => {
+  const payload = { 
+    type: 'api'
+  };
+  const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+  const options = { expiresIn: '5m' };
   return jwt.sign(payload, secretKey, options);
 };
 
@@ -58,24 +72,41 @@ const authenticateJWT = (req: Request, res: Response, next: Function): void => {
   }
 
   const token = authHeader.split(" ")[1];
+  const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
 
-  const secretKey = process.env.MASTER_TOKEN_KEY || 'your-secret-key';
   jwt.verify(token, secretKey, (err, decoded: any) => {
     if (err) {
-      res.status(403).json({ message: "Invalid or expired token" });
+      res.status(401).json({ message: "Invalid or expired token" });
       return;
     }
 
-    req.user = {
-      username: decoded.username,
-      admin: decoded.admin  
-    };
+    switch(decoded.type) {
+      case 'user':
+        req.user = {
+          username: decoded.username,
+          admin: decoded.admin
+        };
+        break;
+      case 'api':
+        req.isApiToken = true;
+        break;
+      default:
+        res.status(401).json({ message: "Unauthorized token type" });
+        return;
+    }
+
     next();
   });
 };
 
+
 // Middleware per verificare l'autorizzazione dell'utente
 const checkUserAuthorization = (req: Request, res: Response, next: Function): void => {
+  if (req.isApiToken) {
+    next();
+    return;
+  }
+
   const requestingUser = (req.user as { username: string }).username;
   const requestedUserId = req.params.userid;
 
@@ -89,6 +120,12 @@ const checkUserAuthorization = (req: Request, res: Response, next: Function): vo
 
 // Middleware per verificare se l'utente è un amministratore
 const requireAdminAccess = (req: Request, res: Response, next: Function): void => {
+  if (req.isApiToken) {
+    // API tokens can proceed
+    next();
+    return;
+  }
+
   if (!(req.user as { admin: boolean }).admin) {
     res.status(403).json({ message: "Admin access required" });
     return;
@@ -182,15 +219,26 @@ app.delete("/api/users/:userid", authenticateJWT, checkUserAuthorization, async 
 
 
 // GET /api/powerload/users
-app.get("/api/powerload/users", async (req: Request, res: Response) => {
-  try {
-    const userPreferences = await DB.getUserPreferences();
-    res.json(userPreferences);
-  } catch (error) {
-    console.error(error);
-    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+app.get(
+  "/api/powerload/users",
+  authenticateJWT,
+  (req: Request, res: Response, next: Function) => {
+    // Verifica se è un token di tipo API
+    if (!req.isApiToken) {
+      return res.status(403).json({ message: "Access restricted to API tokens only" });
+    }
+    next();
+  },
+  async (req: Request, res: Response) => {
+    try {
+      const userPreferences = await DB.getUserPreferences();
+      res.json(userPreferences);
+    } catch (error) {
+      console.error(error);
+      res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+    }
   }
-});
+);
 
 const endpoints = expressListEndpoints(app);
 app.get("/api", async (req: Request, res: Response) => {
