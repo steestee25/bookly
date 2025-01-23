@@ -39,39 +39,61 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
 });
 
 // Funzione per generare un token JWT
-const generateJwt = (username: string, admin: boolean): string => {
-  const payload = { username, admin };  // I dati da includere nel JWT
-  const secretKey = process.env.JWT_SECRET || 'your-secret-key';  // La chiave segreta per firmare il JWT 
-  const options = { expiresIn: '30m' };  // Imposta la durata del token 
+const generateJwt = (username: string, admin: boolean, isApiToken = false): string => {
+  const payload = isApiToken
+    ? { api: true }
+    : { username, admin };
 
-  // Genera e restituisce il JWT
+  const secretKey = process.env.MASTER_TOKEN_KEY!;
+  const options = { expiresIn: isApiToken ? '5m' : '30m' };
+
   return jwt.sign(payload, secretKey, options);
 };
 
-// Middleware per proteggere endpoint con JWT
-const authenticateJWT = (req: Request, res: Response, next: Function): void => {
-  const authHeader = req.headers.authorization;
 
+// Middleware per verificare token per gli utenti
+const authenticateUserJWT = (req: Request, res: Response, next: Function): void => {
+  const authHeader = req.headers.authorization;
   if (!authHeader) {
     res.status(401).json({ message: "Authorization header missing" });
     return;
   }
 
   const token = authHeader.split(" ")[1];
-
-  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded: any) => {
-    if (err) {
-      res.status(403).json({ message: "Invalid or expired token" });
+  jwt.verify(token, process.env.MASTER_TOKEN_KEY!, (err, decoded: any) => {
+    if (err || !decoded || typeof decoded.admin !== 'boolean') {
+      res.status(401).json({ message: "Invalid or expired token" });
       return;
     }
 
     req.user = {
       username: decoded.username,
-      admin: decoded.admin  
+      admin: decoded.admin,
     };
     next();
   });
 };
+
+// Middleware per verificare token per le API
+const authenticateApiJWT = (req: Request, res: Response, next: Function): void => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    res.status(401).json({ message: "Authorization header missing" });
+    return;
+  }
+
+  const token = authHeader.split(" ")[1];
+  jwt.verify(token, process.env.MASTER_TOKEN_KEY!, (err, decoded: any) => {
+    if (err || !decoded || decoded.api !== true) {
+      res.status(401).json({ message: "Invalid or expired API token" });
+      return;
+    }
+
+    req.api = true;
+    next();
+  });
+};
+
 
 // Middleware per verificare l'autorizzazione dell'utente
 const checkUserAuthorization = (req: Request, res: Response, next: Function): void => {
@@ -96,7 +118,7 @@ const requireAdminAccess = (req: Request, res: Response, next: Function): void =
 };
 
 // GET /api/users
-app.get("/api/users", authenticateJWT, requireAdminAccess, async (req: Request, res: Response) => {
+app.get("/api/users", authenticateUserJWT, requireAdminAccess, async (req: Request, res: Response) => {
   try {
     const users = await DB.getAllUsers();
     res.json(users);
@@ -107,7 +129,7 @@ app.get("/api/users", authenticateJWT, requireAdminAccess, async (req: Request, 
 });
 
 // GET /api/users/:userid
-app.get("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
+app.get("/api/users/:userid", authenticateUserJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {
@@ -142,7 +164,7 @@ app.post("/api/users", async (req: Request, res: Response) => {
 });
 
 // PUT /api/users/:userid
-app.put("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
+app.put("/api/users/:userid", authenticateUserJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
   const updates = { ...req.body };  
   const preferences = updates.preferences;  
@@ -167,7 +189,7 @@ app.put("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (re
 
 
 // DELETE api/users/:userid
-app.delete("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
+app.delete("/api/users/:userid", authenticateUserJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {
@@ -181,7 +203,7 @@ app.delete("/api/users/:userid", authenticateJWT, checkUserAuthorization, async 
 
 
 // GET /api/powerload/users
-app.get("/api/powerload/users", async (req: Request, res: Response) => {
+app.get("/api/powerload/users", authenticateApiJWT, async (req: Request, res: Response) => {
   try {
     const userPreferences = await DB.getUserPreferences();
     res.json(userPreferences);
