@@ -29,9 +29,9 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
     }
 
     // Se le credenziali sono corrette, crea un JWT e lo invia
-    const token = generateJwt(user.username); 
+    const token = generateJwt(user.username, user.admin); 
 	
-    res.json({ message: 'Login successful', token });
+    res.json({ message: 'Login successful', token, isAdmin: user.admin }); // utile per frontend 
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal server error' });
@@ -39,8 +39,8 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
 });
 
 // Funzione per generare un token JWT
-const generateJwt = (username: string): string => {
-  const payload = { username };  // I dati da includere nel JWT
+const generateJwt = (username: string, admin: boolean): string => {
+  const payload = { username, admin };  // I dati da includere nel JWT
   const secretKey = process.env.JWT_SECRET || 'your-secret-key';  // La chiave segreta per firmare il JWT 
   const options = { expiresIn: '30m' };  // Imposta la durata del token 
 
@@ -59,20 +59,44 @@ const authenticateJWT = (req: Request, res: Response, next: Function): void => {
 
   const token = authHeader.split(" ")[1];
 
-  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded: any) => {
     if (err) {
       res.status(403).json({ message: "Invalid or expired token" });
       return;
     }
 
-    req.user = decoded as { username: string; admin: boolean };
+    req.user = {
+      username: decoded.username,
+      admin: decoded.admin  
+    };
     next();
   });
 };
 
+// Middleware per verificare l'autorizzazione dell'utente
+const checkUserAuthorization = (req: Request, res: Response, next: Function): void => {
+  const requestingUser = (req.user as { username: string }).username;
+  const requestedUserId = req.params.userid;
+
+  if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
+    res.status(403).json({ message: "Unauthorized access" });
+    return;
+  }
+
+  next();
+};
+
+// Middleware per verificare se l'utente è un amministratore
+const requireAdminAccess = (req: Request, res: Response, next: Function): void => {
+  if (!(req.user as { admin: boolean }).admin) {
+    res.status(403).json({ message: "Admin access required" });
+    return;
+  }
+  next();
+};
 
 // GET /api/users
-app.get("/api/users", async (req: Request, res: Response) => {
+app.get("/api/users", authenticateJWT, requireAdminAccess, async (req: Request, res: Response) => {
   try {
     const users = await DB.getAllUsers();
     res.json(users);
@@ -83,7 +107,7 @@ app.get("/api/users", async (req: Request, res: Response) => {
 });
 
 // GET /api/users/:userid
-app.get("/api/users/:userid", async (req: Request, res: Response) => {
+app.get("/api/users/:userid", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {
