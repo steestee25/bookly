@@ -219,15 +219,23 @@ app.delete("/api/users/:userid", authenticateJWT, checkUserAuthorization, async 
 
 
 // GET /api/powerload/users
-app.get("/api/powerload/users", async (req: Request, res: Response) => {
-  try {
-    const userPreferences = await DB.getUserPreferences();
-    res.json(userPreferences);
-  } catch (error) {
-    console.error(error);
-    res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+app.get("/api/powerload/users", authenticateJWT, (req: Request, res: Response, next: Function) => {
+    // Verifica se è un token di tipo API
+    if (!req.isApiToken) {
+      return res.status(403).json({ message: "Access restricted to API tokens only" });
+    }
+    next();
+  },
+  async (req: Request, res: Response) => {
+    try {
+      const userPreferences = await DB.getUserPreferences();
+      res.json(userPreferences);
+    } catch (error) {
+      console.error(error);
+      res.status(HTTP_INTERNAL_SERVER_ERROR).end();
+    }
   }
-});
+);
 
 const endpoints = expressListEndpoints(app);
 app.get("/api", async (req: Request, res: Response) => {
