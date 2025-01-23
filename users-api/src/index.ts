@@ -59,7 +59,8 @@ const authenticateJWT = (req: Request, res: Response, next: Function): void => {
 
   const token = authHeader.split(" ")[1];
 
-  jwt.verify(token, process.env.MASTER_TOKEN_KEY!, (err, decoded: any) => {
+  const secretKey = process.env.MASTER_TOKEN_KEY || 'your-secret-key';
+  jwt.verify(token, secretKey, (err, decoded: any) => {
     if (err) {
       res.status(403).json({ message: "Invalid or expired token" });
       return;
