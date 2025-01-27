@@ -139,6 +139,7 @@ app.post("/api/books", security.Middleware.authenticateJWT, async (req: Request,
   DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
     if (error) {
       res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
+      console.log(error);
       res.end();
     } else {
       if (results.rowCount == 0) {

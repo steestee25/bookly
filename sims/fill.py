@@ -47,14 +47,14 @@ class TokenCenter:
       token = self._tokens.get(user['username'])
       if token is not None:
         return token
-      token = self._users_service.login({'username': user['username'], 'password': ['password']})['token']
+      token = self._users_service.login({'username': user['username'], 'password': user['password']})['token']
       self._tokens[user['username']] = token
       return token
 
   def admin_token(self) -> str:
     if self._admin_token is None:
       self._admin_token = self._users_service.login({'username': 'admin', 'password': 'admin'})['token']
-    return ""
+    return self._admin_token
 
 class BooksService(abc.ABC):
   def __init__(self, baseurl: str, token_center: TokenCenter):
