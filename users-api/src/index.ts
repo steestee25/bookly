@@ -86,7 +86,7 @@ app.post("/api/users", async (req: Request, res: Response) => {
 
   if (user.admin) {
     security.Middleware.authenticateJWT(req, res, () => {
-      security.Middleware.requireAdminAccess(req, res, async () => {
+      security.Middleware.requireAdminAccess(req, res, () => {
         create_user(req, res, user);
       });
     });
@@ -95,14 +95,7 @@ app.post("/api/users", async (req: Request, res: Response) => {
   }
 });
 
-// PUT /api/users/:userid
-app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
-  const userId = req.params.userid;
-  const updates = { ...req.body };  
-  const preferences = updates.preferences;  
-
-  delete updates.preferences;
-
+async function edit_user(req: Request, res: Response, userId: string, updates: any, preferences: any) {
   try {
     // Aggiorna le informazioni dell'utente, passando solo i campi necessari
     await DB.updateUser(userId, updates);
@@ -116,6 +109,23 @@ app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Midd
   } catch (error) {
     console.error(error);
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).end();
+  }
+}
+
+// PUT /api/users/:userid
+app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
+  const userId = req.params.userid;
+  const updates = { ...req.body };  
+  const preferences = updates.preferences;  
+
+  delete updates.preferences;
+
+  if (updates.admin) {
+    security.Middleware.requireAdminAccess(req, res, () => {
+      edit_user(req, res, userId, updates, preferences);
+    });
+  } else {
+    edit_user(req, res, userId, updates, preferences);
   }
 });
 
