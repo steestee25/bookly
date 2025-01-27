@@ -46,7 +46,7 @@ app.get("/api/users", security.Middleware.authenticateJWT, security.Middleware.r
 });
 
 // GET /api/users/:userid
-app.get("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.checkUserAuthorization, async (req: Request, res: Response) => {
+app.get("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {
@@ -81,7 +81,7 @@ app.post("/api/users", async (req: Request, res: Response) => {
 });
 
 // PUT /api/users/:userid
-app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.checkUserAuthorization, async (req: Request, res: Response) => {
+app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
   const userId = req.params.userid;
   const updates = { ...req.body };  
   const preferences = updates.preferences;  
@@ -105,7 +105,7 @@ app.put("/api/users/:userid", security.Middleware.authenticateJWT, security.Midd
 });
 
 // DELETE api/users/:userid
-app.delete("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.checkUserAuthorization, async (req: Request, res: Response) => {
+app.delete("/api/users/:userid", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
   const userId = req.params.userid;
 
   try {

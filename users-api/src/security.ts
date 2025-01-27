@@ -1,5 +1,6 @@
 import {Request, Response} from "express";
-import jwt from "jsonwebtoken";
+import jwt, {SignOptions} from "jsonwebtoken";
+import {StatusCodes} from 'http-status-codes';
 
 export class Generate {
   // User Login Token (30 minutes)
@@ -10,7 +11,7 @@ export class Generate {
       type: 'user'
     };
     const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
-    const options = { expiresIn: '30m' };
+    const options: SignOptions = { expiresIn: '30m' };
     return jwt.sign(payload, secretKey, options);
   };
 
@@ -20,7 +21,7 @@ export class Generate {
       type: 'api'
     };
     const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
-    const options = { expiresIn: '5m' };
+    const options: SignOptions = { expiresIn: '5m' };
     return jwt.sign(payload, secretKey, options);
   };
 };
@@ -31,7 +32,7 @@ export class Middleware {
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-      res.status(401).json({ message: "Authorization header missing" });
+      res.status(StatusCodes.UNAUTHORIZED).json({ message: "Authorization header missing" });
       return;
     }
 
@@ -40,7 +41,7 @@ export class Middleware {
 
     jwt.verify(token, secretKey, (err, decoded: any) => {
       if (err) {
-        res.status(401).json({ message: "Invalid or expired token" });
+        res.status(StatusCodes.UNAUTHORIZED).json({ message: "Invalid or expired token" });
         return;
       }
 
@@ -55,7 +56,7 @@ export class Middleware {
           req.isApiToken = true;
         break;
         default:
-          res.status(401).json({ message: "Unauthorized token type" });
+          res.status(StatusCodes.UNAUTHORIZED).json({ message: "Unauthorized token type" });
         return;
       }
 
@@ -64,20 +65,24 @@ export class Middleware {
   };
 
   // Middleware per verificare l'autorizzazione dell'utente
-  static checkUserAuthorization(req: Request, res: Response, next: Function): void {
-    if (req.isApiToken) {
-      next();
-      return;
-    }
-
+  static sameUserAsParameterOrAdmin(req: Request, res: Response, next: Function): void {
     const requestingUser = (req.user as { username: string }).username;
     const requestedUserId = req.params.userid;
-
     if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
-      res.status(403).json({ message: "Unauthorized access" });
+      res.status(StatusCodes.FORBIDDEN).json({ message: "Unauthorized access" });
       return;
     }
+    next();
+  };
 
+  // Middleware per verificare l'autorizzazione dell'utente
+  static sameUserAsBodyOrAdmin(req: Request, res: Response, next: Function): void {
+    const requestingUser = (req.user as { username: string }).username;
+    const requestedUserId = req.body.userid;
+    if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
+      res.status(StatusCodes.FORBIDDEN).json({ message: "Unauthorized access" });
+      return;
+    }
     next();
   };
 
@@ -86,21 +91,14 @@ export class Middleware {
     if (req.isApiToken) {
       next();
     } else {
-      res.status(403).json({ message: "Unauthorized access" });
+      res.status(StatusCodes.FORBIDDEN).json({ message: "Unauthorized access" });
     }
-    return;
   };
 
   // Middleware per verificare se l'utente è un amministratore
   static requireAdminAccess(req: Request, res: Response, next: Function): void {
-    if (req.isApiToken) {
-      // API tokens can proceed
-      next();
-      return;
-    }
-
     if (!(req.user as { admin: boolean }).admin) {
-      res.status(403).json({ message: "Admin access required" });
+      res.status(StatusCodes.FORBIDDEN).json({ message: "Admin access required" });
       return;
     }
     next();

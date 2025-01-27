@@ -5,12 +5,13 @@ import bodyParser from 'body-parser';
 import expressListEndpoints from 'express-list-endpoints';
 import StatusCodes from 'http-status-codes';
 import Cache from "./cache";
+import security from './security';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-app.get("/api/cache/:format/:encoded_url", async (req: Request, res: Response) => {
+app.get("/api/cache/:format/:encoded_url", security.Middleware.authenticateJWT, async (req: Request, res: Response) => {
   const format = req.params.format;
   const encoded_url = req.params.encoded_url;
   const decoded_url = Buffer.from(encoded_url, 'base64').toString('ascii');

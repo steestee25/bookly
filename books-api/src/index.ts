@@ -7,12 +7,13 @@ import DB from "./db";
 import OL from "./open_library";
 import expressListEndpoints from 'express-list-endpoints';
 import {StatusCodes} from 'http-status-codes';
+import security from './security';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-app.get("/api/powerload/books", async (req: Request, res: Response) => {
+app.get("/api/powerload/books", security.Middleware.authenticateJWT, security.Middleware.requireApiAccess, async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books", [], (error, results) => {
     if (error) {
       res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
@@ -133,7 +134,7 @@ app.get("/api/book/:id", (req: Request, res: Response) => {
   });
 });
 
-app.post("/api/books", async (req: Request, res: Response) => {
+app.post("/api/books", security.Middleware.authenticateJWT, async (req: Request, res: Response) => {
   const workID = req.body.id;
   DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
     if (error) {

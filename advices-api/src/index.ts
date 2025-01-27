@@ -6,12 +6,13 @@ import DB from "./db";
 import expressListEndpoints from 'express-list-endpoints';
 import Cron from './cron';
 import {StatusCodes} from 'http-status-codes';
+import security from './security';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-app.post("/api/advices", authenticateJWT, requireAdminAccess, async (req: Request, res: Response) => {
+app.post("/api/advices", security.Middleware.authenticateJWT, security.Middleware.requireAdminAccess, async (req: Request, res: Response) => {
   res.statusCode = StatusCodes.ACCEPTED;
   res.end();
   Cron.enqueue('computeAdvices', {}).then(job => {
@@ -21,7 +22,7 @@ app.post("/api/advices", authenticateJWT, requireAdminAccess, async (req: Reques
   });
 });
 
-app.get("/api/advices/:userId", authenticateJWT, checkUserAuthorization, async (req: Request, res: Response) => {
+app.get("/api/advices/:userId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
   DB.getAdvicesForUser(req.params.userId).then(advices => {
     res.json(advices);
   }).catch(error => {

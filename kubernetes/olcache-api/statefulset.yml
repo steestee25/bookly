@@ -33,6 +33,11 @@ spec:
               value: "6379"
             - name: CACHE_PATH
               value: "/var/cache/olcache-api-cache"
+            - name: MASTER_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: token-secret
+                  key: MASTER_TOKEN_KEY
           volumeMounts:
             - name: olcache-api-cache
               mountPath: /var/cache/olcache-api-cache
