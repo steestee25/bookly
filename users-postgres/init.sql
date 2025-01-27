@@ -13,3 +13,5 @@ CREATE TABLE user_preferences (
   topic INTEGER NOT NULL,
   PRIMARY KEY (user_id, topic)
 );
+
+INSERT INTO users (username, password, first_name, last_name, gender, email, admin) VALUES ('admin', 'admin', 'admin', 'admin', 'Male', 'admin@bookly.info', true);

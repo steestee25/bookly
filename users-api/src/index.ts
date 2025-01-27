@@ -16,7 +16,6 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, password } = req.body;
     const user = await DB.getUserById(username);
-    console.log(user);
 
     if (!user || user.password !== password) {
       res.status(StatusCodes.BAD_REQUEST).json({ message: "Invalid credentials" });
@@ -64,6 +63,9 @@ app.get("/api/users/:userid", security.Middleware.authenticateJWT, security.Midd
 });
 
 async function create_user(req: Request, res: Response, user: User) {
+  if (user.admin === undefined || user.admin === null) {
+    user.admin = false;
+  }
   if (DB.validateUser(user)) {
     try {
       const preferences = req.body.preferences || []; 
