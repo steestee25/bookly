@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express, { Express, Request, Response } from "express";
 import bodyParser from 'body-parser';
-import DB from "./db";
+import DB, { User } from "./db";
 import expressListEndpoints from 'express-list-endpoints';
 import security from './security';
 import {StatusCodes} from 'http-status-codes';
@@ -16,6 +16,7 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, password } = req.body;
     const user = await DB.getUserById(username);
+    console.log(user);
 
     if (!user || user.password !== password) {
       res.status(StatusCodes.BAD_REQUEST).json({ message: "Invalid credentials" });
@@ -62,10 +63,7 @@ app.get("/api/users/:userid", security.Middleware.authenticateJWT, security.Midd
   }
 });
 
-// POST /api/users
-app.post("/api/users", async (req: Request, res: Response) => {
-  const user = req.body;
-
+async function create_user(req: Request, res: Response, user: User) {
   if (DB.validateUser(user)) {
     try {
       const preferences = req.body.preferences || []; 
@@ -77,6 +75,21 @@ app.post("/api/users", async (req: Request, res: Response) => {
     }
   } else {
     res.status(StatusCodes.BAD_REQUEST).end();
+  }
+} 
+
+// POST /api/users
+app.post("/api/users", async (req: Request, res: Response) => {
+  const user: User = req.body;
+
+  if (user.admin) {
+    security.Middleware.authenticateJWT(req, res, () => {
+      security.Middleware.requireAdminAccess(req, res, async () => {
+        create_user(req, res, user);
+      });
+    });
+  } else {
+    create_user(req, res, user);
   }
 });
 

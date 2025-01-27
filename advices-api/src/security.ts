@@ -36,8 +36,9 @@ export class Middleware {
       return;
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = authHeader;
     const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+    console.log(token);
 
     jwt.verify(token, secretKey, (err, decoded: any) => {
       if (err) {
