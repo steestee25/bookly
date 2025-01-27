@@ -1,8 +1,7 @@
-// src/index.ts
-import express, { Express, Request, Response } from "express";
-const bodyParser = require('body-parser');
 import dotenv from "dotenv";
 dotenv.config();
+import express, { Express, Request, Response } from "express";
+import bodyParser from 'body-parser';
 import expressListEndpoints from 'express-list-endpoints';
 import StatusCodes from 'http-status-codes';
 import Cache from "./cache";
