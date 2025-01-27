@@ -1,106 +1,21 @@
 // src/index.ts
-import express, { Express, Request, Response } from "express";
-const bodyParser = require('body-parser');
 import dotenv from "dotenv";
 dotenv.config();
+import express, { Express, Request, Response } from "express";
+import bodyParser from 'body-parser';
 import DB from "./db";
 import OL from "./open_library";
 import expressListEndpoints from 'express-list-endpoints';
-import Cache from "./cache";
-import jwt from "jsonwebtoken";
+import {StatusCodes} from 'http-status-codes';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-const HTTP_NOT_FOUND = 404;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-
-// API-to-API Token (5 minutes)
-const generateApiJwt = (): string => {
-  const payload = { 
-    type: 'api'
-  };
-  const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
-  const options = { expiresIn: '5m' };
-  return jwt.sign(payload, secretKey, options);
-};
-
-// Middleware per proteggere endpoint con JWT
-const authenticateJWT = (req: Request, res: Response, next: Function): void => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    res.status(401).json({ message: "Authorization header missing" });
-    return;
-  }
-
-  const token = authHeader.split(" ")[1];
-  const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
-
-  jwt.verify(token, secretKey, (err, decoded: any) => {
-    if (err) {
-      res.status(401).json({ message: "Invalid or expired token" });
-      return;
-    }
-
-    switch(decoded.type) {
-      case 'user':
-        req.user = {
-          username: decoded.username,
-          admin: decoded.admin
-        };
-        break;
-      case 'api':
-        req.isApiToken = true;
-        break;
-      default:
-        res.status(401).json({ message: "Unauthorized token type" });
-        return;
-    }
-
-    next();
-  });
-};
-
-
-// Middleware per verificare l'autorizzazione dell'utente
-const checkUserAuthorization = (req: Request, res: Response, next: Function): void => {
-  if (req.isApiToken) {
-    next();
-    return;
-  }
-
-  const requestingUser = (req.user as { username: string }).username;
-  const requestedUserId = req.params.userid;
-
-  if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
-    res.status(403).json({ message: "Unauthorized access" });
-    return;
-  }
-
-  next();
-};
-
-// Middleware per verificare se l'utente è un amministratore
-const requireAdminAccess = (req: Request, res: Response, next: Function): void => {
-  if (req.isApiToken) {
-    // API tokens can proceed
-    next();
-    return;
-  }
-
-  if (!(req.user as { admin: boolean }).admin) {
-    res.status(403).json({ message: "Admin access required" });
-    return;
-  }
-  next();
-};
-
 app.get("/api/powerload/books", async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books", [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -140,7 +55,7 @@ app.get("/api/authors", async (req: Request, res: Response) => {
 
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -151,11 +66,11 @@ app.get("/api/authors", async (req: Request, res: Response) => {
 app.get("/api/author/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       if (results.rowCount == 0) {
-        res.statusCode = HTTP_NOT_FOUND;
+        res.statusCode = StatusCodes.NOT_FOUND;
         res.end();
       } else {
         res.json(results.rows[0]);
@@ -194,7 +109,7 @@ app.get("/api/books", async (req: Request, res: Response) => {
 
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -205,11 +120,11 @@ app.get("/api/books", async (req: Request, res: Response) => {
 app.get("/api/book/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       if (results.rowCount == 0) {
-        res.statusCode = HTTP_NOT_FOUND;
+        res.statusCode = StatusCodes.NOT_FOUND;
         res.end();
       } else {
         res.json(results.rows[0]);
@@ -222,7 +137,7 @@ app.post("/api/books", async (req: Request, res: Response) => {
   const workID = req.body.id;
   DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       if (results.rowCount == 0) {
@@ -259,7 +174,7 @@ app.get("/api/topics", (req: Request, res: Response) => {
   const query = 'SELECT topics.* FROM topics' + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses[0] : '');
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -270,7 +185,7 @@ app.get("/api/topics", (req: Request, res: Response) => {
 app.get("/api/topic/:topicId", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topicId], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -284,12 +199,12 @@ app.get("/api/covers/:coverId", async (req: Request, res: Response) => {
     blob.arrayBuffer().then((buf) => {
       res.send(Buffer.from(buf));
     }).catch(err => {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
       console.log(err);
     });
   }).catch(err => {
-    res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+    res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
     res.end();
     console.log(err);
   });
