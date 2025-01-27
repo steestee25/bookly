@@ -1,0 +1,113 @@
+import {Request, Response} from "express";
+import jwt from "jsonwebtoken";
+
+export class Generate {
+  // User Login Token (30 minutes)
+  static userJwt(username: string, admin: boolean): string {
+    const payload = { 
+      username, 
+      admin,
+      type: 'user'
+    };
+    const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+    const options = { expiresIn: '30m' };
+    return jwt.sign(payload, secretKey, options);
+  };
+
+  // API-to-API Token (5 minutes)
+  static apiJwt(): string {
+    const payload = { 
+      type: 'api'
+    };
+    const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+    const options = { expiresIn: '5m' };
+    return jwt.sign(payload, secretKey, options);
+  };
+};
+
+export class Middleware {
+  // Middleware per proteggere endpoint con JWT
+  static authenticateJWT(req: Request, res: Response, next: Function): void {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+      res.status(401).json({ message: "Authorization header missing" });
+      return;
+    }
+
+    const token = authHeader.split(" ")[1];
+    const secretKey = process.env.MASTER_TOKEN_KEY || 'fallback-secret';
+
+    jwt.verify(token, secretKey, (err, decoded: any) => {
+      if (err) {
+        res.status(401).json({ message: "Invalid or expired token" });
+        return;
+      }
+
+      switch(decoded.type) {
+        case 'user':
+          req.user = {
+          username: decoded.username,
+          admin: decoded.admin
+        };
+        break;
+        case 'api':
+          req.isApiToken = true;
+        break;
+        default:
+          res.status(401).json({ message: "Unauthorized token type" });
+        return;
+      }
+
+      next();
+    });
+  };
+
+  // Middleware per verificare l'autorizzazione dell'utente
+  static checkUserAuthorization(req: Request, res: Response, next: Function): void {
+    if (req.isApiToken) {
+      next();
+      return;
+    }
+
+    const requestingUser = (req.user as { username: string }).username;
+    const requestedUserId = req.params.userid;
+
+    if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
+      res.status(403).json({ message: "Unauthorized access" });
+      return;
+    }
+
+    next();
+  };
+
+  // Middleware per verificare l'uso da parte di API
+  static requireApiAccess(req: Request, res: Response, next: Function): void {
+    if (req.isApiToken) {
+      next();
+    } else {
+      res.status(403).json({ message: "Unauthorized access" });
+    }
+    return;
+  };
+
+  // Middleware per verificare se l'utente è un amministratore
+  static requireAdminAccess(req: Request, res: Response, next: Function): void {
+    if (req.isApiToken) {
+      // API tokens can proceed
+      next();
+      return;
+    }
+
+    if (!(req.user as { admin: boolean }).admin) {
+      res.status(403).json({ message: "Admin access required" });
+      return;
+    }
+    next();
+  };
+};
+
+export default {
+  Generate: Generate,
+  Middleware: Middleware
+};
