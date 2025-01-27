@@ -24,16 +24,7 @@ spec:
         - name: frontend-ui
           image: frontend-ui
           imagePullPolicy: Never
-          env:
-            - name: BOOKS_API_ENDPOINT
-              value: "http://books-api-svc:3000"
-            - name: USERS_API_ENDPOINT
-              value: "http://users-api-svc:3000"
-            - name: READINGS_API_ENDPOINT
-              value: "http://readings-api-svc:3000"
-            - name: ADVICES_API_ENDPOINT
-              value: "http://advices-api-svc:3000"
           ports:
           - name: http
-            containerPort: 3000
+            containerPort: 80
             protocol: TCP
