@@ -54,6 +54,11 @@ spec:
               value: "http://users-api-svc:3000"
             - name: READINGS_API_ENDPOINT
               value: "http://readings-api-svc:3000"
+            - name: MASTER_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: token-secret
+                  key: MASTER_TOKEN_KEY
           ports:
           - name: http
             containerPort: 3000

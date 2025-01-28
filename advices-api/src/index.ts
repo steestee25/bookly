@@ -1,20 +1,19 @@
-// src/index.ts
-import express, { Express, Request, Response } from "express";
-const bodyParser = require('body-parser');
 import dotenv from "dotenv";
 dotenv.config();
+import express, { Express, Request, Response } from "express";
+import bodyParser from 'body-parser';
 import DB from "./db";
 import expressListEndpoints from 'express-list-endpoints';
 import Cron from './cron';
+import {StatusCodes} from 'http-status-codes';
+import security from './security';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-const HTTP_ACCEPTED = 203;
-
-app.post("/api/advices", async (req: Request, res: Response) => {
-  res.statusCode = HTTP_ACCEPTED;
+app.post("/api/advices", security.Middleware.authenticateJWT, security.Middleware.requireAdminAccess, async (req: Request, res: Response) => {
+  res.statusCode = StatusCodes.ACCEPTED;
   res.end();
   Cron.enqueue('computeAdvices', {}).then(job => {
     console.log(job);
@@ -23,11 +22,11 @@ app.post("/api/advices", async (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/advices/:userId", async (req: Request, res: Response) => {
+app.get("/api/advices/:userId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, async (req: Request, res: Response) => {
   DB.getAdvicesForUser(req.params.userId).then(advices => {
     res.json(advices);
   }).catch(error => {
-    res.statusCode = 500;
+    res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
     res.end();
   });
 });
