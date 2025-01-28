@@ -71,6 +71,9 @@ const BookPage = ({ onLogout }: BookPageProps) => {
     setSearchText(e.target.value);
   };
 
+  const handleSearch = () => {
+  };
+
   const filteredReviews = reviews.filter(review =>
     review.text.toLowerCase().includes(searchText.toLowerCase())
   );
@@ -85,8 +88,13 @@ const BookPage = ({ onLogout }: BookPageProps) => {
           <span>User Profile</span>
         </div>
         <div className="search-bar">
-          <input type="text" placeholder="Search books..." />
-          <button>Search</button>
+          <input 
+            type="text" 
+            value={searchText} 
+            onChange={handleSearchChange} 
+            placeholder="Search reviews..." 
+          />
+          <button onClick={handleSearch}>Search</button>
         </div>
         <div className="logout">
           <button onClick={onLogout}>Log Out</button>
@@ -112,7 +120,6 @@ const BookPage = ({ onLogout }: BookPageProps) => {
                 placeholder="Write a review"
                 className="review-input"
               />
-
               <button onClick={handleCreateReview} className="submit-review-button">
                 Submit Review
               </button>
@@ -127,7 +134,6 @@ const BookPage = ({ onLogout }: BookPageProps) => {
                 onChange={(e) => setEditingReviewText(e.target.value)}
                 className="review-input"
               />
-
               <button onClick={handleUpdateReview} className="submit-review-button">
                 Update Review
               </button>
@@ -146,7 +152,7 @@ const BookPage = ({ onLogout }: BookPageProps) => {
               placeholder="Search reviews"
               className="review-search-input"
             />
-            <button className="submit-review-button">Search</button>
+            <button onClick={handleSearch} className="submit-review-button">Search</button>
           </div>
         </div>
 
