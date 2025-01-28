@@ -3,14 +3,34 @@
 	users-api/Makefile \
 	readings-api/Makefile \
 	advices-api/Makefile \
+	olcache-api/Makefile \
 	books-postgres/Makefile \
 	users-postgres/Makefile \
 	readings-postgres/Makefile \
 	advices-postgres/Makefile \
+	advices-redis/Makefile \
+	olcache-redis/Makefile \
 	books-api/.env \
 	users-api/.env \
 	readings-api/.env \
-	advices-api/.env
+	advices-api/.env \
+	olcache-api/.env \
+	books-api/src/security.ts \
+	readings-api/src/security.ts \
+	advices-api/src/security.ts \
+	olcache-api/src/security.ts \
+	books-api/src/express.d.ts \
+	readings-api/src/express.d.ts \
+	advices-api/src/express.d.ts \
+	olcache-api/src/express.d.ts
+
+%-api/src/security.ts: ./users-api/src/security.ts
+	cp ./users-api/src/security.ts $@
+./users-api/src/security.ts:;
+
+%-api/src/express.d.ts: ./users-api/src/express.d.ts
+	cp ./users-api/src/express.d.ts $@
+./users-api/src/express.d.ts:;
 
 %-api/Makefile: ./skel/api.Makefile
 	cp ./skel/api.Makefile $@

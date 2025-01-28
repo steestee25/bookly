@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: users-api
-          image: users-api
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/users-api
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
@@ -44,6 +44,11 @@ spec:
               value: "users-postgres-svc"
             - name: POSTGRES_PORT
               value: "5432"
+            - name: MASTER_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: token-secret
+                  key: MASTER_TOKEN_KEY
           ports:
           - name: http
             containerPort: 3000

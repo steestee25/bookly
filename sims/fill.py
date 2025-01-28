@@ -1,3 +1,4 @@
+from __future__ import annotations
 import os
 import requests
 import abc
@@ -31,31 +32,64 @@ def tracert(func):
       raise Exception("%s(%s, %s) :: %s" % (func.__qualname__, args[1:], kargs, error))
   return actual
 
+class TokenCenter:
+  def __init__(self) -> None:
+    self._tokens: dict[str, str] = {}
+    self._admin_token: str|None = None
+
+  def assign(self, users_service: UsersService):
+    self._users_service = users_service
+
+  def user_token(self, user: dict|str) -> str:
+    if isinstance(user, str):
+      return self._tokens[user]
+    else:
+      token = self._tokens.get(user['username'])
+      if token is not None:
+        return token
+      token = self._users_service.login({'username': user['username'], 'password': user['password']})['token']
+      self._tokens[user['username']] = token
+      return token
+
+  def admin_token(self) -> str:
+    if self._admin_token is None:
+      self._admin_token = self._users_service.login({'username': 'admin', 'password': 'admin'})['token']
+    return self._admin_token
+
 class BooksService(abc.ABC):
+  def __init__(self, baseurl: str, token_center: TokenCenter):
+    self.token_center = token_center
+    self.baseurl = baseurl
   def address(self, suffix: str):
     return "%s%s" % (self.baseurl, suffix)
-  def __init__(self, baseurl: str):
-    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_book(self, bookId: str) -> dict:
     pass
 
 class UsersService(abc.ABC):
+  def __init__(self, baseurl: str, token_center: TokenCenter):
+    self.token_center = token_center
+    self.baseurl = baseurl
+
   def address(self, suffix: str):
     return "%s%s" % (self.baseurl, suffix)
-  def __init__(self, baseurl: str):
-    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_user(self, user: dict) -> dict:
     pass
 
+  @abc.abstractmethod
+  def login(self, user: dict) -> dict:
+    pass
+
 class ReadingsService(abc.ABC):
+  def __init__(self, baseurl: str, token_center: TokenCenter):
+    self.token_center = token_center
+    self.baseurl = baseurl
+
   def address(self, suffix: str):
     return "%s%s" % (self.baseurl, suffix)
-  def __init__(self, baseurl: str):
-    self.baseurl = baseurl
 
   @abc.abstractmethod
   def add_book_to_shelf(self, book_to_shelf: dict) -> dict:
@@ -66,10 +100,12 @@ class ReadingsService(abc.ABC):
     pass
 
 class AdvicesService(abc.ABC):
+  def __init__(self, baseurl: str, token_center: TokenCenter):
+    self.token_center = token_center
+    self.baseurl = baseurl
+
   def address(self, suffix: str):
     return "%s%s" % (self.baseurl, suffix)
-  def __init__(self, baseurl: str):
-    self.baseurl = baseurl
 
   @abc.abstractmethod
   def compute_advices(self):
@@ -78,14 +114,14 @@ class AdvicesService(abc.ABC):
 class BooksServiceImpl(BooksService):
   @tracert
   def add_book(self, bookId: str) -> dict:
-    req = requests.post(self.address("/api/books"), json={"id": bookId})
+    req = requests.post(self.address("/api/books"), json={"id": bookId}, headers={'Authorization': self.token_center.admin_token()})
     if req.ok:
       return req.json()
     raise Exception(req.reason)
 
   @tracert
   def get_topics(self) -> dict:
-    req = requests.get(self.address("/api/topics"))
+    req = requests.get(self.address("/api/topics"), headers={'Authorization': self.token_center.admin_token()})
     if req.ok:
       return req.json()
     raise Exception(req.reason)
@@ -93,10 +129,17 @@ class BooksServiceImpl(BooksService):
 class UsersServiceImpl(UsersService):
   @tracert
   def add_user(self, user: dict) -> dict:
-    preq = requests.get(self.address("/api/users/%s" % user["username"]))
+    preq = requests.get(self.address("/api/users/%s" % user["username"]), headers={'Authorization': self.token_center.admin_token()})
     if preq.ok:
       return preq.json()
     req = requests.post(self.address("/api/users"), json=user)
+    if req.ok:
+      return req.json()
+    raise Exception(req.reason)
+
+  @tracert
+  def login(self, user: dict) -> dict:
+    req = requests.post(self.address("/api/login"), json={"username": user["username"], "password": user["password"]})
     if req.ok:
       return req.json()
     raise Exception(req.reason)
@@ -105,7 +148,7 @@ class ReadingsServiceImpl(ReadingsService):
   @tracert
   def add_book_to_shelf(self, book_to_shelf: dict) -> dict:
     # req = requests.post(self.address("/api/bookshelf/%s" % book_to_shelf["userId"]), json=book_to_shelf)
-    req = requests.put(self.address("/api/bookshelf/%s/%s" % (book_to_shelf["userId"], book_to_shelf["bookId"])), json=book_to_shelf)
+    req = requests.put(self.address("/api/bookshelf/%s/%s" % (book_to_shelf["userId"], book_to_shelf["bookId"])), json=book_to_shelf, headers={'Authorization': self.token_center.admin_token()})
     if req.ok:
       return req.json()
     raise Exception(req.reason)
@@ -113,7 +156,7 @@ class ReadingsServiceImpl(ReadingsService):
   @tracert
   def add_review(self, review: dict) -> dict:
     # req = requests.post(self.address("/api/reviews"), json=review)
-    req = requests.put(self.address("/api/reviews/byuser/%s/%s" % (review["userId"], review["bookId"])), json=review)
+    req = requests.put(self.address("/api/reviews/byuser/%s/%s" % (review["userId"], review["bookId"])), json=review, headers={'Authorization': self.token_center.admin_token()})
     if req.ok:
       return req.json()
     raise Exception(req.reason)
@@ -121,7 +164,7 @@ class ReadingsServiceImpl(ReadingsService):
 class AdvicesServiceImpl(AdvicesService):
   @tracert
   def compute_advices(self):
-    req = requests.post(self.address("/api/advices"))
+    req = requests.post(self.address("/api/advices"), headers={'Authorization': self.token_center.admin_token()})
     assert (req.ok)
 
 class Gateway(abc.ABC):
@@ -143,10 +186,12 @@ class Gateway(abc.ABC):
 class GatewayImpl(Gateway):
   def __init__(self, config: dict[str, str]) -> None:
     super().__init__(config)
-    self._books = BooksServiceImpl(self.config['BOOKS_API_ENDPOINT'])
-    self._users = UsersServiceImpl(self.config['USERS_API_ENDPOINT'])
-    self._readings = ReadingsServiceImpl(self.config['READINGS_API_ENDPOINT'])
-    self._advices = AdvicesServiceImpl(self.config['ADVICES_API_ENDPOINT'])
+    self._tokens = TokenCenter()
+    self._books = BooksServiceImpl(self.config['BOOKS_API_ENDPOINT'], self._tokens)
+    self._users = UsersServiceImpl(self.config['USERS_API_ENDPOINT'], self._tokens)
+    self._readings = ReadingsServiceImpl(self.config['READINGS_API_ENDPOINT'], self._tokens)
+    self._advices = AdvicesServiceImpl(self.config['ADVICES_API_ENDPOINT'], self._tokens)
+    self._tokens.assign(self._users)
 
   def books(self) -> BooksService:
     return self._books
@@ -165,11 +210,13 @@ class ClusterPayload:
     self.users = []
     self.bookshelfs = []
     self.reviews = []
+
   def empty(self) -> bool:
     return (len(self.books) == 0
         and len(self.users) == 0
         and len(self.bookshelfs) == 0
         and len(self.reviews) == 0)
+
   def dump(self, filepath: str):
     doc = {
       'books': self.books,
@@ -179,6 +226,7 @@ class ClusterPayload:
     }
     with open(filepath, mode="w") as file:
       json.dump(doc, file)
+
   def load(self, filepath: str):
     if os.path.exists(filepath):
       doc = {}
@@ -188,6 +236,7 @@ class ClusterPayload:
       self.users = (doc.get('users') or [])
       self.bookshelfs = (doc.get('bookshelfs') or [])
       self.reviews = (doc.get('reviews') or [])
+
   def generate_new(self, seed: int = 0):
     random.seed(seed)
     sexes = ['Male', 'Female']
@@ -241,6 +290,7 @@ class ClusterPayload:
       print(self.gateway.books().add_book(bookId))
     for user in self.users:
       print(self.gateway.users().add_user(user))
+      self.gateway._tokens.user_token(user)
     for book_to_shelf in self.bookshelfs:
       print(self.gateway.readings().add_book_to_shelf(book_to_shelf))
     for review in self.reviews:

@@ -1,24 +1,22 @@
 // src/index.ts
-import express, { Express, Request, Response } from "express";
-const bodyParser = require('body-parser');
 import dotenv from "dotenv";
 dotenv.config();
+import express, { Express, Request, Response } from "express";
+import bodyParser from 'body-parser';
 import DB from "./db";
 import OL from "./open_library";
 import expressListEndpoints from 'express-list-endpoints';
-import Cache from "./cache";
+import {StatusCodes} from 'http-status-codes';
+import security from './security';
 
 const app: Express = express();
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
-const HTTP_NOT_FOUND = 404;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-
-app.get("/api/powerload/books", async (req: Request, res: Response) => {
+app.get("/api/powerload/books", security.Middleware.authenticateJWT, security.Middleware.requireApiAccess, async (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books", [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -58,7 +56,7 @@ app.get("/api/authors", async (req: Request, res: Response) => {
 
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -69,11 +67,11 @@ app.get("/api/authors", async (req: Request, res: Response) => {
 app.get("/api/author/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       if (results.rowCount == 0) {
-        res.statusCode = HTTP_NOT_FOUND;
+        res.statusCode = StatusCodes.NOT_FOUND;
         res.end();
       } else {
         res.json(results.rows[0]);
@@ -112,7 +110,7 @@ app.get("/api/books", async (req: Request, res: Response) => {
 
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -123,11 +121,11 @@ app.get("/api/books", async (req: Request, res: Response) => {
 app.get("/api/book/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM books WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       if (results.rowCount == 0) {
-        res.statusCode = HTTP_NOT_FOUND;
+        res.statusCode = StatusCodes.NOT_FOUND;
         res.end();
       } else {
         res.json(results.rows[0]);
@@ -136,11 +134,12 @@ app.get("/api/book/:id", (req: Request, res: Response) => {
   });
 });
 
-app.post("/api/books", async (req: Request, res: Response) => {
+app.post("/api/books", security.Middleware.authenticateJWT, async (req: Request, res: Response) => {
   const workID = req.body.id;
   DB.pool.query("SELECT * FROM books WHERE id=$1", [workID], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
+      console.log(error);
       res.end();
     } else {
       if (results.rowCount == 0) {
@@ -177,7 +176,7 @@ app.get("/api/topics", (req: Request, res: Response) => {
   const query = 'SELECT topics.* FROM topics' + (where_clauses.length !== 0 ? ' WHERE ' + where_clauses[0] : '');
   DB.pool.query(query, [], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -188,7 +187,7 @@ app.get("/api/topics", (req: Request, res: Response) => {
 app.get("/api/topic/:topicId", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM topics WHERE id=$1", [req.params.topicId], (error, results) => {
     if (error) {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
     } else {
       res.json(results.rows);
@@ -202,12 +201,12 @@ app.get("/api/covers/:coverId", async (req: Request, res: Response) => {
     blob.arrayBuffer().then((buf) => {
       res.send(Buffer.from(buf));
     }).catch(err => {
-      res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+      res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
       res.end();
       console.log(err);
     });
   }).catch(err => {
-    res.statusCode = HTTP_INTERNAL_SERVER_ERROR;
+    res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
     res.end();
     console.log(err);
   });

@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: books-api
-          image: books-api
-          imagePullPolicy: Never
+          image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/books-api
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
@@ -46,6 +46,11 @@ spec:
               value: "5432"
             - name: OLCACHE_ENDPOINT
               value: "http://olcache-api-svc:3000"
+            - name: MASTER_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: token-secret
+                  key: MASTER_TOKEN_KEY
           ports:
           - name: http
             containerPort: 3000
