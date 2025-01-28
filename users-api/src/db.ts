@@ -1,5 +1,20 @@
 import {Pool} from "pg";
 import camelCase from 'lodash.camelcase';
+
+function uncamelCase(name: string) {
+  const length = name.length;
+  let result: string = "";
+  for (let i = 0; i < length; ++i) {
+    let char = name[i];
+    if (char >= 'A' && char <= 'Z') {
+      result += '_';
+      char = char.toLowerCase();
+    }
+    result += char;
+  }
+  return result;
+}
+
 const pool = new Pool({
   user: process.env.POSTGRES_USER,
   host: process.env.POSTGRES_HOSTNAME,
@@ -28,6 +43,7 @@ export interface User {
   lastName: string;
   gender: Gender;
   email: string;
+  admin: boolean, 
   preferences?: number[];  
 }
 
@@ -42,7 +58,7 @@ export default {
   getAllUsers: (): Promise<User[]> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, u.admin,
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.user_id
@@ -63,7 +79,7 @@ export default {
   getUserById: (userId: string): Promise<User | null> => {
     return new Promise((acc, rej) => {
       pool.query(
-        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, 
+        `SELECT u.username, u.password, u.first_name, u.last_name, u.gender, u.email, u.admin,
                 COALESCE(JSON_AGG(up.topic::INTEGER) FILTER (WHERE up.topic IS NOT NULL), '[]') AS preferences
          FROM users u
          LEFT JOIN user_preferences up ON u.username = up.user_id
@@ -87,8 +103,8 @@ export default {
   addUser: (user: User, preferences: string[]): Promise<void> => {
     return new Promise((acc, rej) => {
       pool.query(
-        "INSERT INTO users (username, password, first_name, last_name, gender, email) VALUES ($1, $2, $3, $4, $5, $6)",
-        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email],
+        "INSERT INTO users (username, password, first_name, last_name, gender, email, admin) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        [user.username, user.password, user.firstName, user.lastName, user.gender, user.email, user.admin],
         (error, results) => {
           if (error) {
             rej(error);
@@ -112,7 +128,7 @@ export default {
   updateUser: (userId: string, updates: Partial<User>): Promise<void> => {
     const fields = Object.keys(updates);
     const values = Object.values(updates);
-    const setQuery = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
+    const setQuery = fields.map((field, index) => `${uncamelCase(field)} = $${index + 1}`).join(", ");
 
     return new Promise((acc, rej) => {
       if (fields.length === 0) {

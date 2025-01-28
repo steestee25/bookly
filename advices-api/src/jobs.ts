@@ -1,5 +1,6 @@
 import Api from "./api";
 import DB, { Advice } from "./db";
+import security from './security';
 
 export interface Book {
   id: String,
@@ -20,18 +21,27 @@ export interface Advices {
 export class Jobs {
   retrieveUsers(): Promise<User[]> {
     return new Promise((acc, rej) => {
-      fetch(`${Api.users}/api/powerload/users`).then(res => res.json()).then(acc).catch(rej);
+      const token = security.Generate.apiJwt();
+      fetch(`${Api.users}/api/powerload/users`, {
+        headers: new Headers({
+          'Authorization': token, 
+        })}).then(res => res.json()).then(acc).catch(rej);
     });
   };
   retrieveBooks(): Promise<Book[]> {
     return new Promise((acc, rej) => {
-      fetch(`${Api.books}/api/powerload/books`).then(res => res.json()).then(acc).catch(rej);
+      const token = security.Generate.apiJwt();
+      fetch(`${Api.books}/api/powerload/books`, {
+        headers: new Headers({
+          'Authorization': token, 
+        })}).then(res => res.json()).then(acc).catch(rej);
     });
   };
   retrieveReadings(userIds: String[]): Promise<Reading[]> {
     return new Promise((acc, rej) => {
+      const token = security.Generate.apiJwt();
       console.log("userIds: " + JSON.stringify(userIds));
-      fetch(`${Api.readings}/api/powerload/readings`, {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(userIds), method: 'POST'}).then(res => res.json()).then(acc).catch(rej);
+      fetch(`${Api.readings}/api/powerload/readings`, {headers: {'Content-Type': 'application/json', 'Authorization': token}, body: JSON.stringify(userIds), method: 'POST'}).then(res => res.json()).then(acc).catch(rej);
     });
   };
   buildLocalGroupsByBooks(readings: Reading[]): Promise<Map<String, String[]>> {
