@@ -345,24 +345,18 @@ section {
 }
 
 .review-search-input {
-  width: 100%;
+  flex: 1;
   padding: 0.8rem;
   font-size: 1rem;
   border: 1px solid #ddd;
   border-radius: 0.25rem;
-  margin-bottom: 1.5rem;
+  margin-right: 1rem;
 }
 
 .reviews-list {
-  margin-top: 2rem;
-}
-
-.review-item {
-  padding: 1rem;
-  margin-bottom: 1rem;
-  background-color: #f9f9f9;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 100%;
+  overflow-x: hidden;
+  margin-top: 1rem;
 }
 
 .review-author {
@@ -386,16 +380,25 @@ section {
 
 .new-review,
 .edit-review {
-  margin-top: 3rem;
+  flex: 1;
+  padding: 1rem;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .review-input {
   width: 100%;
+  min-height: 2.5rem;
   padding: 0.8rem;
   font-size: 1rem;
   border: 1px solid #ddd;
   border-radius: 0.25rem;
   margin-bottom: 1rem;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .submit-review-button {
@@ -404,6 +407,7 @@ section {
   border: none;
   padding: 0.8rem 2rem;
   border-radius: 0.25rem;
+  font-size: 1rem;
   cursor: pointer;
   transition: 0.3s ease;
 }
@@ -418,6 +422,7 @@ section {
   border: none;
   padding: 0.8rem 2rem;
   border-radius: 0.25rem;
+  font-size: 1rem;
   cursor: pointer;
   transition: 0.3s ease;
   margin-left: 1rem;
@@ -432,4 +437,98 @@ section {
   align-items: center;
   cursor: pointer;
   margin-right: 20px;
+}
+
+.review-search-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.review-item {
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background-color: #f9f9f9;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.review-content {
+  flex: 1;
+  margin-right: 1rem;
+}
+
+.review-author {
+  font-size: 1rem;
+  color: #777;
+}
+
+.review-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.review-actions button {
+  background: #5F41E4;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.25rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.review-actions button:hover {
+  background: #4320df;
+}
+
+.review-actions .edit-button {
+  background: #ffcc00;
+}
+
+.review-actions .edit-button:hover {
+  background: #e6b800;
+}
+
+.review-actions .delete-button {
+  background: #ff4d4d;
+}
+
+.review-actions .delete-button:hover {
+  background: #cc0000;
+}
+
+.modify-review-button {
+  padding: 0.5rem 1rem;
+  background-color: #5f41e4;
+  color: #fff;
+  border: none;
+  border-radius: 0.31rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-right: 0.5rem;
+}
+
+.modify-review-button:hover {
+  background-color: #4320df;
+}
+
+.delete-review-button {
+  padding: 0.5rem 1rem;
+  background-color: #5f41e4;
+  color: #fff;
+  border: none;
+  border-radius: 0.31rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-right: 0.5rem;
+}
+
+.delete-review-button:hover {
+  background-color: #4320df;
 }
