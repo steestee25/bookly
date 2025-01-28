@@ -4,9 +4,11 @@ interface InputFieldProps {
   type: string;
   placeholder: string;
   icon: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const InputField = ({ type, placeholder, icon }: InputFieldProps) => {
+const InputField = ({ type, placeholder, icon, value, onChange }: InputFieldProps) => {
   const [isPasswordShown, setIsPasswordShown] = useState(false);
   return (
     <div className="input-wrapper">
@@ -15,6 +17,8 @@ const InputField = ({ type, placeholder, icon }: InputFieldProps) => {
         placeholder={placeholder}
         className="input-field"
         required
+        value={value}
+        onChange={onChange}
       />
       <i className="material-symbols-rounded">{icon}</i>
       {type === 'password' && (
@@ -30,22 +34,57 @@ const InputField = ({ type, placeholder, icon }: InputFieldProps) => {
 };
 
 interface LoginProps {
-  onLogin: () => void;
+  onLogin: (token: string) => void;
 }
 
 const Login = ({ onLogin }: LoginProps) => {
-  const handleLogin = (e: React.FormEvent) => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    try {
+      const response = await fetch('http://users-postgres-svc:3001/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Invalid login credentials');
+      }
+
+      const data = await response.json();
+      console.log(data.token);
+      onLogin(data.token);
+    } catch (error) {
+      setErrorMessage('Login failed. Please check your credentials and try again.');
+    }
   };
 
   return (
     <div className="login-container">
       <h2 className="form-title">Log in</h2>
       <form className="login-form" onSubmit={handleLogin}>
-        <InputField type="text" placeholder="Username" icon="person" />
-        <InputField type="password" placeholder="Password" icon="lock" />
+        <InputField
+          type="text"
+          placeholder="Username"
+          icon="person"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        <InputField
+          type="password"
+          placeholder="Password"
+          icon="lock"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <a href="#" className="forgot-password-link">Forgot password?</a>
+        {errorMessage && <div className="error-message">{errorMessage}</div>}
         <button type="submit" className="login-button">Log In</button>
       </form>
       <p className="signup-prompt">
