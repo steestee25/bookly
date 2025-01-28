@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface NavbarProps {
@@ -6,6 +7,18 @@ interface NavbarProps {
 
 const Navbar = ({ onLogout }: NavbarProps) => {
   const navigate = useNavigate();
+
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const handleSearchClick = (query: string) => {
+    if (query.trim() !== '') {
+      navigate(`/search/${query}`);
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
 
   return (
     <header className="navbar">
@@ -16,8 +29,18 @@ const Navbar = ({ onLogout }: NavbarProps) => {
         <span>User Profile</span>
       </div>
       <div className="search-bar">
-        <input type="text" placeholder="Search books..." />
-        <button>Search</button>
+        <input 
+          type="text" 
+          placeholder="Search books..." 
+          value={searchQuery}
+          onChange={handleSearchChange}
+        />
+        <button 
+          onClick={() => handleSearchClick(searchQuery)}
+          disabled={searchQuery.trim() === ''}
+        >
+          Search
+        </button>
       </div>
       <div className="logout">
         <button onClick={onLogout}>Log Out</button>

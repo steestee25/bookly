@@ -4,6 +4,7 @@ import Login from './components/Login';
 import Signup from './components/Signup';
 import Dashboard from './components/Dashboard';
 import BookPage from './components/BookPage';
+import SearchPage from './components/SearchPage';
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -61,6 +62,10 @@ const App = () => {
         <Route
           path="/book/:BookId"
           element={isAuthenticated ? <BookPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/search/:query"
+          element={isAuthenticated ? <SearchPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
         <Route
           path="*"
