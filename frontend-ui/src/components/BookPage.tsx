@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Navbar from './Navbar';
 
 interface Review {
   id: number;
@@ -12,7 +12,6 @@ interface BookPageProps {
 }
 
 const BookPage = ({ onLogout }: BookPageProps) => {
-  const navigate = useNavigate();
 
   const book = {
     title: 'Harry Potter and the Goblet of Fire',
@@ -80,26 +79,7 @@ const BookPage = ({ onLogout }: BookPageProps) => {
 
   return (
     <div className="dashboard-container">
-      <header className="navbar">
-        <div className="home-icon" onClick={() => navigate('/')}>
-          <i className="material-symbols-rounded">home</i>
-        </div>
-        <div className="profile">
-          <span>User Profile</span>
-        </div>
-        <div className="search-bar">
-          <input 
-            type="text" 
-            value={searchText} 
-            onChange={handleSearchChange} 
-            placeholder="Search reviews..." 
-          />
-          <button onClick={handleSearch}>Search</button>
-        </div>
-        <div className="logout">
-          <button onClick={onLogout}>Log Out</button>
-        </div>
-      </header>
+      <Navbar onLogout={onLogout} />
 
       <div className="book-page-container">
         <div className="book-header">

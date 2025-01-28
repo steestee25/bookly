@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import Navbar from './Navbar';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -11,28 +12,13 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
     navigate(`/book/${bookId}`);
   };
 
-
   return (
     <div className="dashboard-container">
-      <header className="navbar">
-        <div className="home-icon" onClick={() => navigate('/')}>
-          <i className="material-symbols-rounded">home</i>
-        </div>
-        <div className="profile">
-          <span>User Profile</span>
-        </div>
-        <div className="search-bar">
-          <input type="text" placeholder="Search books..." />
-          <button>Search</button>
-        </div>
-        <div className="logout">
-          <button onClick={onLogout}>Log Out</button>
-        </div>
-      </header>
+      <Navbar onLogout={onLogout} />
 
       <div className="dashboard-content">
         <section className="user-collection">
-          <h3>Your Collection</h3><br></br>
+          <h3>Your Collection</h3><br />
           <div className="book-list">
             <div className="book" onClick={() => handleBookClick('Book1')}>
               <img src="./src/books_images/book1.jpg" alt="Book 1" />
@@ -50,7 +36,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
         </section>
 
         <section className="recommended-books">
-          <h3>Recommended for You</h3><br></br>
+          <h3>Recommended for You</h3><br />
           <div className="book-list">
             <div className="book" onClick={() => handleBookClick('Recommended1')}>
               <img src="./src/books_images/reccomended1.jpg" alt="Recommended 1" />
