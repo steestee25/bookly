@@ -55,7 +55,7 @@ const App = () => {
           element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
         <Route
-          path="/book/:BookId"
+          path="/book/:bookId"
           element={isAuthenticated ? <BookPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
         <Route

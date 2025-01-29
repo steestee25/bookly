@@ -532,3 +532,16 @@ section {
 .delete-review-button:hover {
   background-color: #4320df;
 }
+
+.rating-selector {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.rating-selector label {
+  margin-right: 10px;
+}
+
+.rating-selector input {
+  margin-right: 5px;
+}
