@@ -52,18 +52,19 @@ const Login = ({ onLogin }: LoginProps) => {
         },
         body: JSON.stringify({ username, password }),
       });
-
+  
       if (!response.ok) {
         throw new Error('Invalid login credentials');
       }
-
+  
       const data = await response.json();
-      console.log(data.token);
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('username', username);
       onLogin(data.token);
     } catch (error) {
       setErrorMessage('Login failed. Please check your credentials and try again.');
     }
-  };
+  };  
 
   return (
     <div className="login-container">

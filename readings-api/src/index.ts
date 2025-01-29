@@ -7,6 +7,8 @@ import Endpoints from "./endpoints";
 import security from './security';
 
 const app: Express = express();
+const cors = require('cors');
+app.use(cors());
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 

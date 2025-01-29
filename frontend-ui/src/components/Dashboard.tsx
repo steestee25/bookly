@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 
@@ -5,8 +6,144 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
+interface Book {
+  bookId: string;
+  title: string;
+  author: string;
+  authorName: string;
+  coverUrl: string;
+}
+
 const Dashboard = ({ onLogout }: DashboardProps) => {
   const navigate = useNavigate();
+  const [books, setBooks] = useState<Book[]>([]);
+  const [recommendedBooks, setRecommendedBooks] = useState<Book[]>([]);
+  const [loadingBooks, setLoadingBooks] = useState(true);
+  const [loadingRecommendations, setLoadingRecommendations] = useState(true);
+  const token = localStorage.getItem('authToken');
+
+  useEffect(() => {
+    if (!token) return;
+
+    const fetchBooks = async () => {
+      try {
+        const username = localStorage.getItem('username');
+        if (!username) {
+          console.error('No username found in localStorage');
+          setLoadingBooks(false);
+          return;
+        }
+
+        const response = await fetch(`http://localhost:3002/api/bookshelf/${username}`, {
+          headers: { Authorization: token },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch bookshelf data');
+
+        const bookshelf = await response.json();
+        if (bookshelf.length === 0) {
+          setBooks([]);
+          setLoadingBooks(false);
+          return;
+        }
+
+        const bookDetails = await Promise.all(
+          bookshelf.map(async (entry: { bookId: string }) => {
+            const bookResponse = await fetch(`http://localhost:3000/api/book/${entry.bookId}`, {
+              headers: { Authorization: token },
+            });
+            const bookData = await bookResponse.json();
+
+            const authorResponse = await fetch(`http://localhost:3000/api/author/${bookData.author}`, {
+              headers: { Authorization: token },
+            });
+            const authorData = await authorResponse.json();
+
+            const coverResponse = await fetch(`http://localhost:3000/api/covers/${bookData.coverId}`, {
+              headers: { Authorization: token },
+            });
+            const coverBlob = await coverResponse.blob();
+            const coverUrl = URL.createObjectURL(coverBlob);
+
+            return {
+              bookId: bookData.id,
+              title: bookData.title,
+              author: bookData.author,
+              authorName: authorData.name,
+              coverUrl,
+            };
+          })
+        );
+
+        setBooks(bookDetails);
+      } catch (error) {
+        console.error('Error fetching books:', error);
+      } finally {
+        setLoadingBooks(false);
+      }
+    };
+
+    const fetchRecommendations = async () => {
+      try {
+        const username = localStorage.getItem('username');
+        if (!username) {
+          console.error('No username found in localStorage');
+          setLoadingRecommendations(false);
+          return;
+        }
+
+        const response = await fetch(`http://localhost:3003/api/advices/${username}`, {
+          headers: { Authorization: token },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch recommendations');
+
+        const recommendations = await response.json();
+        if (recommendations.length === 0) {
+          setRecommendedBooks([]);
+          setLoadingRecommendations(false);
+          return;
+        }
+
+        const recommendedDetails = await Promise.all(
+          recommendations.map(async (entry: { bookId: string }) => {
+            const bookResponse = await fetch(`http://localhost:3000/api/book/${entry.bookId}`, {
+              headers: { Authorization: token },
+            });
+            const bookData = await bookResponse.json();
+
+            const authorResponse = await fetch(`http://localhost:3000/api/author/${bookData.author}`, {
+              headers: { Authorization: token },
+            });
+            const authorData = await authorResponse.json();
+
+            const coverResponse = await fetch(`http://localhost:3000/api/covers/${bookData.coverId}`, {
+              headers: { Authorization: token },
+            });
+            const coverBlob = await coverResponse.blob();
+            const coverUrl = URL.createObjectURL(coverBlob);
+
+            return {
+              bookId: bookData.id,
+              title: bookData.title,
+              author: bookData.author,
+              authorName: authorData.name,
+              coverUrl,
+            };
+          })
+        );
+
+        setRecommendedBooks(recommendedDetails);
+      } catch (error) {
+        console.error('Error fetching recommended books:', error);
+      } finally {
+        setLoadingRecommendations(false);
+      }
+    };
+
+    fetchBooks();
+    fetchRecommendations();
+  }, [token]);
 
   const handleBookClick = (bookId: string) => {
     navigate(`/book/${bookId}`);
@@ -18,39 +155,43 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
       <div className="dashboard-content">
         <section className="user-collection">
-          <h3>Your Collection</h3><br />
-          <div className="book-list">
-            <div className="book" onClick={() => handleBookClick('Book1')}>
-              <img src="./src/books_images/book1.jpg" alt="Book 1" />
-              <p>Book 1</p>
+          <h3>Your Collection</h3>
+          <br />
+          {loadingBooks ? (
+            <p>Loading...</p>
+          ) : books.length === 0 ? (
+            <p>No books in your collection.</p>
+          ) : (
+            <div className="book-list">
+              {books.map((book) => (
+                <div key={book.bookId} className="book" onClick={() => handleBookClick(book.bookId)}>
+                  <img src={book.coverUrl} alt={book.title} />
+                  <p>{book.title}</p>
+                  <small>{book.authorName}</small>
+                </div>
+              ))}
             </div>
-            <div className="book" onClick={() => handleBookClick('Book2')}>
-              <img src="./src/books_images/book2.jpg" alt="Book 2" />
-              <p>Book 2</p>
-            </div>
-            <div className="book" onClick={() => handleBookClick('Book3')}>
-              <img src="./src/books_images/book3.jpg" alt="Book 3" />
-              <p>Book 3</p>
-            </div>
-          </div>
+          )}
         </section>
 
         <section className="recommended-books">
-          <h3>Recommended for You</h3><br />
-          <div className="book-list">
-            <div className="book" onClick={() => handleBookClick('Recommended1')}>
-              <img src="./src/books_images/reccomended1.jpg" alt="Recommended 1" />
-              <p>Recommended 1</p>
+          <h3>Recommended for You</h3>
+          <br />
+          {loadingRecommendations ? (
+            <p>Loading...</p>
+          ) : recommendedBooks.length === 0 ? (
+            <p>No recommended books.</p>
+          ) : (
+            <div className="book-list">
+              {recommendedBooks.map((book) => (
+                <div key={book.bookId} className="book" onClick={() => handleBookClick(book.bookId)}>
+                  <img src={book.coverUrl} alt={book.title} />
+                  <p>{book.title}</p>
+                  <small>{book.authorName}</small>
+                </div>
+              ))}
             </div>
-            <div className="book" onClick={() => handleBookClick('Recommended2')}>
-              <img src="./src/books_images/reccomended2.jpg" alt="Recommended 2" />
-              <p>Recommended 2</p>
-            </div>
-            <div className="book" onClick={() => handleBookClick('Recommended3')}>
-              <img src="./src/books_images/reccomended3.jpg" alt="Recommended 3" />
-              <p>Recommended 3</p>
-            </div>
-          </div>
+          )}
         </section>
       </div>
     </div>
