@@ -34,7 +34,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
           return;
         }
 
-        const response = await fetch(`http://localhost:3002/api/bookshelf/${username}`, {
+        const response = await fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}`, {
           headers: { Authorization: token },
         });
 
@@ -49,17 +49,17 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
         const bookDetails = await Promise.all(
           bookshelf.map(async (entry: { bookId: string }) => {
-            const bookResponse = await fetch(`http://localhost:3000/api/book/${entry.bookId}`, {
+            const bookResponse = await fetch(`http://books-postgres-svc:3000/api/book/${entry.bookId}`, {
               headers: { Authorization: token },
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://localhost:3000/api/author/${bookData.author}`, {
+            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
 
-            const coverResponse = await fetch(`http://localhost:3000/api/covers/${bookData.coverId}`, {
+            const coverResponse = await fetch(`http://books-postgres-svc:3000/api/covers/${bookData.coverId}`, {
               headers: { Authorization: token },
             });
             const coverBlob = await coverResponse.blob();
@@ -92,7 +92,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
           return;
         }
 
-        const response = await fetch(`http://localhost:3003/api/advices/${username}`, {
+        const response = await fetch(`http://advices-postgres-svc:3003/api/advices/${username}`, {
           headers: { Authorization: token },
         });
 
@@ -107,17 +107,17 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
         const recommendedDetails = await Promise.all(
           recommendations.map(async (entry: { bookId: string }) => {
-            const bookResponse = await fetch(`http://localhost:3000/api/book/${entry.bookId}`, {
+            const bookResponse = await fetch(`http://books-postgres-svc:3000/api/book/${entry.bookId}`, {
               headers: { Authorization: token },
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://localhost:3000/api/author/${bookData.author}`, {
+            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
 
-            const coverResponse = await fetch(`http://localhost:3000/api/covers/${bookData.coverId}`, {
+            const coverResponse = await fetch(`http://books-postgres-svc:3000/api/covers/${bookData.coverId}`, {
               headers: { Authorization: token },
             });
             const coverBlob = await coverResponse.blob();
