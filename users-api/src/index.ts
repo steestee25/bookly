@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express, { Express, Request, Response } from "express";
 import bodyParser from 'body-parser';
-import DB, { User } from "./db";
+import DB, { User, user_from_object } from "./db";
 import expressListEndpoints from 'express-list-endpoints';
 import security from './security';
 import {StatusCodes} from 'http-status-codes';
@@ -84,7 +84,7 @@ async function create_user(req: Request, res: Response, user: User) {
 
 // POST /api/users
 app.post("/api/users", async (req: Request, res: Response) => {
-  const user: User = req.body;
+  const user: User = user_from_object(req.body);
 
   if (user.admin) {
     security.Middleware.authenticateJWT(req, res, () => {
