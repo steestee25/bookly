@@ -2,6 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 
+interface RawBook {
+  id: string,
+  title: string,
+  author: string,
+  coverId: string,
+}
+
+interface RawAuthor {
+  id: string,
+  name: string,
+}
+
+interface Reading {
+  collected: boolean,
+  read: boolean,
+  starred: boolean
+}
+
 interface Review {
   userId: string;
   bookId: string;
@@ -9,10 +27,18 @@ interface Review {
   comment: string;
 }
 
+interface Book {
+  id: string,
+  title: string,
+  author: string,
+  coverUrl: string,
+}
+
 const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const { bookId } = useParams<{ bookId: string }>();
-  const [book, setBook] = useState<{ title: string; author: string; coverUrl: string } | null>(null);
+  const [book, setBook] = useState<Book>();
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [reading, setReading] = useState<Reading>({collected: false, read: false, starred: false});
   const [newReview, setNewReview] = useState<string>('');
   const [newScore, setNewScore] = useState<number>(5);
   const [userReview, setUserReview] = useState<Review | null>(null);
@@ -21,66 +47,114 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const [filteredReviews, setFilteredReviews] = useState<Review[]>([]);
   const [fetchError, setFetchError] = useState<boolean>(false);
 
-  const token = sessionStorage.getItem('authToken');
-  const username = sessionStorage.getItem('username');
   const navigate = useNavigate();
+  const username = sessionStorage.getItem('username');
 
   if (!bookId || !username) {
     return <div>Error: Missing bookId or username.</div>;
   }
 
+  const fetchBook = (bookId: string): Promise<RawBook> => {
+    return new Promise((acc, rej) => {
+      const token = sessionStorage.getItem('authToken');
+      fetch(`http://books-postgres-svc:3000/api/book/${bookId}`, {
+        headers: { Authorization: token || '' },
+      }).then(res => {
+        if (res.ok) {
+          res.json().then(acc).catch(rej);
+        } else {
+          rej();
+        }
+      }).catch(err => {
+        console.log("error while fetchBook");
+        rej(err);
+      });
+    });
+  }
+
+  const fetchAuthor = (authorId: string): Promise<RawAuthor> => {
+    return new Promise((acc, rej) => {
+      const token = sessionStorage.getItem('authToken');
+      fetch(`http://books-postgres-svc:3000/api/authors/${authorId}`, {
+        headers: { Authorization: token || '' },
+      }).then(res => {
+        if (res.ok) {
+          res.json().then(acc).catch(rej);
+        } else {
+          rej();
+        }
+      }).catch(err => {
+        console.log("error while fetchAuthor");
+        rej(err);
+      });
+    });
+  }
+
+  const fetchReviews = (bookId: string): Promise<Review[]> => {
+    return new Promise((acc, rej) => {
+      const token = sessionStorage.getItem('authToken');
+      fetch(`http://readings-postgres-svc:3002/api/reviews/bybook/${bookId}`, {
+        headers: { Authorization: token || '' },
+      }).then(res => {
+        if (res.ok) {
+          res.json().then(acc).catch(rej);
+        } else {
+          rej();
+        }
+      }).catch(err => {
+        console.log("error while fetchReviews");
+        rej(err);
+      });
+    });
+  }
+
+  const fetchReading = (bookId: string): Promise<Reading> => {
+    return new Promise((acc, rej) => {
+      const token = sessionStorage.getItem('authToken');
+      fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+        headers: { Authorization: token || '' },
+      }).then(res => {
+        if (res.ok) {
+          res.json()
+          .then(obj => acc({...obj, collected: true}))
+          .catch(rej);
+        } else {
+          acc({collected: false, read: false, starred: false});
+        }
+      }).catch(err => {
+        console.log("error while fetchReading");
+        rej(err);
+      });
+    });
+  }
+
   useEffect(() => {
-    const fetchBookDetails = async () => {
-      try {
-        const bookRes = await fetch(`http://books-postgres-svc:3000/api/book/${bookId}`, {
-          headers: { Authorization: token || '' },
-        });
-        if (!bookRes.ok) throw new Error('Book not found');
-        const bookData = await bookRes.json();
+    fetchBook(bookId).then(rawBook => {
+      return new Promise<void>((acc, rej) => {
+        Promise.all([
+          fetchReviews(bookId),
+          fetchAuthor(rawBook.author),
+          fetchReading(bookId)
+        ]).then(([rawReviews, rawAuthor, rawReading]: [Review[], RawAuthor, Reading]) => {
+          const userReview = rawReviews.find((review: Review) => review.userId === username);
+          const otherReviews = rawReviews.filter((review: Review) => review.userId !== username);
 
-        const authorRes = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
-          headers: { Authorization: token || '' },
-        });
-        const authorData = await authorRes.json();
-
-        const coverRes = await fetch(`http://books-postgres-svc:3000/api/covers/${bookData.coverId}`, {
-          headers: { Authorization: token || '' },
-        });
-        const coverBlob = await coverRes.blob();
-        const coverUrl = URL.createObjectURL(coverBlob);
-
-        setBook({
-          title: bookData.title,
-          author: authorData.name,
-          coverUrl,
-        });
-      } catch (error) {
-        console.error('Error fetching book details:', error);
-        setFetchError(true);
-      }
-    };
-
-    const fetchReviews = async () => {
-      try {
-        const res = await fetch(`http://readings-postgres-svc:3002/api/reviews/bybook/${bookId}`, {
-          headers: { Authorization: token || '' },
-        });
-        const reviewsData: Review[] = await res.json();
-    
-        const userReview = reviewsData.find((r) => r.userId === username);
-        const otherReviews = reviewsData.filter((r) => r.userId !== username);
-    
-        setReviews(userReview ? [userReview, ...otherReviews] : reviewsData);
-        setUserReview(userReview || null);
-      } catch (error) {
-        console.error('Error fetching reviews:', error);
-      }
-    };
-    
-
-    fetchBookDetails();
-    fetchReviews();
-  }, [bookId, token, username]);
+          setReviews(userReview ? [userReview, ...otherReviews] : rawReviews);
+          setUserReview(userReview || null);
+          setBook({
+            id: bookId,
+            title: rawBook.title,
+            author: rawAuthor.name,
+            coverUrl: `http://books-postgres-svc:3000/api/covers/${rawBook.coverId}`,
+          });
+          setReading(rawReading);
+          acc();
+        }).catch(rej);
+      });
+    }).catch(() => {
+      setFetchError(true);
+    });
+  }, [bookId]);
 
   useEffect(() => {
     const filtered = reviews.filter((review) =>
@@ -94,6 +168,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   };
 
   const handleCreateReview = async () => {
+    const token = sessionStorage.getItem('authToken');
     if (!newReview.trim()) return;
     try {
       const reviewData = { userId: username, bookId, score: newScore, comment: newReview };
@@ -118,6 +193,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   };
 
   const handleUpdateReview = async () => {
+    const token = sessionStorage.getItem('authToken');
     if (!userReview) return;
 
     try {
@@ -137,6 +213,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   };
 
   const handleDeleteReview = async () => {
+    const token = sessionStorage.getItem('authToken');
     if (!userReview) return;
     try {
       await fetch(`http://readings-postgres-svc:3002/api/reviews/byuser/${username}/${bookId}`, {
@@ -175,6 +252,89 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
     );
   }
 
+  const addToCollected = () => {
+    const token = sessionStorage.getItem('authToken');
+    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+      method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+    body: JSON.stringify({read: false, starred: false}),
+    })
+    .then(res => {
+      return new Promise<void>((_, rej) => {
+        if (res.ok) {
+          setReading({collected: true, read: false, starred: false});
+        } else {
+          rej();
+        }
+      });
+    })
+    .catch(console.error);
+  }
+
+  const removeFromCollected = () => {
+    const token = sessionStorage.getItem('authToken');
+    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+      method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+    })
+    .then(res => {
+      return new Promise<void>((_, rej) => {
+        if (res.ok) {
+          setReading({collected: false, read: false, starred: false});
+        } else {
+          rej();
+        }
+      });
+    })
+    .catch(console.error);
+  }
+
+  const toggleCollected = () => {
+    if (reading.collected) {
+      removeFromCollected();
+    } else {
+      addToCollected();
+    }
+  }
+
+  const toggleRead = () => {
+    const token = sessionStorage.getItem('authToken');
+    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+      method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+    body: JSON.stringify({read: !reading.read})
+    })
+    .then(res => {
+      return new Promise<void>((_, rej) => {
+        if (res.ok) {
+          setReading({...reading, read: !reading.read});
+        } else {
+          rej();
+        }
+      });
+    })
+    .catch(console.error);
+  }
+
+  const toggleStarred = () => {
+    const token = sessionStorage.getItem('authToken');
+    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+      method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+    body: JSON.stringify({starred: !reading.starred})
+    })
+    .then(res => {
+      return new Promise<void>((_, rej) => {
+        if (res.ok) {
+          setReading({...reading, starred: !reading.starred});
+        } else {
+          rej();
+        }
+      });
+    })
+    .catch(console.error);
+  }
+
   return (
     <div className="dashboard-container">
       <Navbar onLogout={onLogout} />
@@ -187,6 +347,31 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
             <p className="book-author">By {book?.author}</p>
           </div>
         </div>
+
+        <button
+          onClick={toggleCollected}
+          className="btn"
+          title={reading.collected ? "I don't want this" : "I want this"}
+          >
+          <img src={reading.collected ? '/src/icons/false_sign.png' : '/src/icons/true_sign.png'}
+               alt={reading.collected ? "Added" : "Not added"} />
+        </button>
+        {reading.collected ? <button
+          onClick={toggleStarred}
+          className="btn"
+          title={reading.starred ? "Remove from starred" : "Mark as starred"}
+        >
+          <img src={reading.starred ? '/src/icons/true_star.png' : '/src/icons/false_star.png'}
+               alt={reading.starred ? "Starred" : "Not Starred"} />
+        </button> : ""}
+        {reading.collected ? <button
+          onClick={toggleRead}
+          className="btn"
+          title={reading.read ? "I did not read this" : "I read this"}
+          >
+          <img src={reading.read ? '/src/icons/true_book.png' : '/src/icons/false_book.png'}
+               alt={reading.read ? "Read" : "Not Read"} />
+        </button> : ""}
 
         <div className="actions-container" style={{ display: 'flex', gap: '1rem' }}>
           {!userReview && !editing && (

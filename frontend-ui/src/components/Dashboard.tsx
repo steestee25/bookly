@@ -56,7 +56,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
+            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/authors/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
@@ -116,7 +116,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
+            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/authors/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
@@ -205,7 +205,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                     className={`star-btn ${book.starred ? 'starred' : ''}`}
                     title={book.starred ? "Remove from starred" : "Mark as starred"}
                   >
-                    <img src={book.starred ? './src/icons/true_star.png' : './src/icons/false_star.png'} alt="Star icon" />
+                    <img src={book.starred ? '/src/icons/true_star.png' : '/src/icons/false_star.png'} alt="Star icon" />
                   </button>
 
                   <button
@@ -213,7 +213,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                     className={`read-btn ${book.read ? 'read' : ''}`}
                     title={book.read ? "I did not read this" : "I read this"}
                   >
-                    <img src={book.read ? './src/icons/true_book.png' : './src/icons/false_book.png'} alt="Book icon" />
+                    <img src={book.read ? '/src/icons/true_book.png' : '/src/icons/false_book.png'} alt="Book icon" />
                   </button>
                 </div>
               ))}

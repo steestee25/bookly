@@ -24,6 +24,15 @@ class Endpoints {
     });
   }
 
+  async getReadingOfUser(req: Request, res: Response) {
+    DB.getReadingOfUser(req.params.userId, req.params.bookId).then(reading => {
+      res.json(reading);
+    }).catch(error => {
+      res.statusCode = StatusCodes.NOT_FOUND;
+      res.end();
+    });
+  }
+
   async addBookToUser(req: Request, res: Response) {
     let userBook = req.body;
     if (req.params.userId !== undefined) {

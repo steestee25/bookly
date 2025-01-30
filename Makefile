@@ -60,6 +60,7 @@ start:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start
 
 stop:
 	make -C books-postgres stop
@@ -73,6 +74,7 @@ stop:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 
 restart:
 	make -C books-postgres restart
@@ -86,6 +88,7 @@ restart:
 	make -C users-api restart
 	make -C readings-api restart
 	make -C advices-api restart
+	make -C frontend-ui restart
 
 reset:
 	make -C books-api stop
@@ -93,6 +96,7 @@ reset:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 	make -C books-postgres reset
 	make -C olcache-redis reset
 	make -C users-postgres reset
@@ -104,6 +108,7 @@ reset:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start
 
 softreset:
 	make -C books-api stop
@@ -111,6 +116,7 @@ softreset:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 	# make -C books-postgres reset
 	# make -C olcache-redis reset
 	make -C users-postgres reset
@@ -122,3 +128,4 @@ softreset:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start

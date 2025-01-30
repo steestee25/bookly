@@ -16,7 +16,7 @@ interface SearchPageProps {
 const SearchPage = ({ onLogout }: SearchPageProps) => {
   const [clusterBooks, setClusterBooks] = useState<Book[]>([]);
   const [tplBooks, setTplBooks] = useState<Book[]>([]);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, _] = useSearchParams();
 
   const navigate = useNavigate();
 

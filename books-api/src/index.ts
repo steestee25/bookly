@@ -66,7 +66,7 @@ app.get("/api/authors", async (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/author/:id", (req: Request, res: Response) => {
+app.get("/api/authors/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
       res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
