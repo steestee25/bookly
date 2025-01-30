@@ -66,16 +66,17 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
           headers: { Authorization: token || '' },
         });
         const reviewsData: Review[] = await res.json();
-        setReviews(reviewsData);
-
-        const existingReview = reviewsData.find((r) => r.userId === username);
-        if (existingReview) {
-          setUserReview(existingReview);
-        }
+    
+        const userReview = reviewsData.find((r) => r.userId === username);
+        const otherReviews = reviewsData.filter((r) => r.userId !== username);
+    
+        setReviews(userReview ? [userReview, ...otherReviews] : reviewsData);
+        setUserReview(userReview || null);
       } catch (error) {
         console.error('Error fetching reviews:', error);
       }
     };
+    
 
     fetchBookDetails();
     fetchReviews();
@@ -269,7 +270,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
             filteredReviews.map((review) => (
               <div key={review.userId} className="review-item">
                 <p><strong>{review.userId}</strong> - {review.score} Stars</p>
-                <p>{review.comment}</p>
+                <p style={{ marginBottom: '10px' }}>{review.comment}</p>
                 {userReview?.userId === review.userId && (
                   <div className="review-actions">
                     <button onClick={handleEditReview} className="edit-review-button">
