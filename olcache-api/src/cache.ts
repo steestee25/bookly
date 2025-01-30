@@ -28,6 +28,9 @@ export class Cache {
     return new Promise((acc, rej) => {
       this.get_client()
       .then(client => {
+        client.on("error", function(error) {
+          console.error(error);
+        });
         client.get(decoded_url)
         .then(obj => {
           if (obj === null) {

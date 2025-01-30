@@ -1,4 +1,5 @@
 @all: \
+	frontend-ui/Makefile \
 	books-api/Makefile \
 	users-api/Makefile \
 	readings-api/Makefile \
@@ -38,8 +39,14 @@
 %-postgres/Makefile: ./skel/postgres.Makefile
 	cp ./skel/postgres.Makefile $@
 
+%-redis/Makefile: ./skel/redis.Makefile
+	cp ./skel/redis.Makefile $@
+
 %-api/.env: ./skel/%.env
 	cp $^ $@
+
+frontend-ui/Makefile: skel/frontend.Makefile
+	cp skel/frontend.Makefile frontend-ui/Makefile
 
 start:
 	make -C advices-redis start

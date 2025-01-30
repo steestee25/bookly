@@ -184,7 +184,7 @@ class Endpoints {
         if (review.comment !== undefined) {
           alreadyInDB.comment = review.comment;
         }
-        DB.addBookReviewFromUser(alreadyInDB).then(() => {
+        DB.editBookReviewFromUser(alreadyInDB).then(() => {
           res.statusCode = StatusCodes.OK;
           res.json(review);
         }).catch(error => {

@@ -6,6 +6,10 @@ start:
 stop:
 	docker-compose stop
 
+restart:
+	docker-compose stop
+	docker-compose start
+
 reset:
 	docker-compose down
 	docker-compose up -d
