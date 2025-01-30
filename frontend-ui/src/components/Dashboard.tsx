@@ -12,6 +12,8 @@ interface Book {
   author: string;
   authorName: string;
   coverUrl: string;
+  starred: boolean;
+  read: boolean;
 }
 
 const Dashboard = ({ onLogout }: DashboardProps) => {
@@ -48,7 +50,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
         }
 
         const bookDetails = await Promise.all(
-          bookshelf.map(async (entry: { bookId: string }) => {
+          bookshelf.map(async (entry: { bookId: string, read: boolean, starred: boolean }) => {
             const bookResponse = await fetch(`http://books-postgres-svc:3000/api/book/${entry.bookId}`, {
               headers: { Authorization: token },
             });
@@ -71,6 +73,8 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
               author: bookData.author,
               authorName: authorData.name,
               coverUrl,
+              starred: entry.starred,
+              read: entry.read
             };
           })
         );
@@ -149,6 +153,34 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
     navigate(`/book/${bookId}`);
   };
 
+  const handleButtonClick = async (event: React.MouseEvent, bookId: string, type: 'starred' | 'read') => {
+    event.stopPropagation();
+    const updatedBooks = [...books];
+    const updatedBook = updatedBooks.find(book => book.bookId === bookId);
+    if (updatedBook) {
+      updatedBook[type] = !updatedBook[type];
+      setBooks(updatedBooks);
+      
+      const username = localStorage.getItem('username');
+      if (username) {
+        const response = await fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+          body: JSON.stringify({
+            userId: username,
+            bookId,
+            read: updatedBook.read,
+            starred: updatedBook.starred,
+          }),
+        });
+
+        if (!response.ok) {
+          console.error('Error updating book status');
+        }
+      }
+    }
+  };
+
   return (
     <div className="dashboard-container">
       <Navbar onLogout={onLogout} />
@@ -168,6 +200,18 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                   <img src={book.coverUrl} alt={book.title} />
                   <p>{book.title}</p>
                   <small>{book.authorName}</small>
+                  <button
+                    onClick={(e) => handleButtonClick(e, book.bookId, 'starred')}
+                    className={`star-btn ${book.starred ? 'starred' : ''}`}
+                  >
+                    ⭐
+                  </button>
+                  <button
+                    onClick={(e) => handleButtonClick(e, book.bookId, 'read')}
+                    className={`read-btn ${book.read ? 'read' : ''}`}
+                  >
+                    ✅
+                  </button>
                 </div>
               ))}
             </div>

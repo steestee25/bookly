@@ -272,6 +272,7 @@ section {
   cursor: pointer;
   text-align: center;
   transition: 0.3s ease;
+  position: relative;
 }
 
 .book img {
@@ -290,6 +291,7 @@ section {
 
 .book:hover img {
   transform: scale(1.05);
+  filter: brightness(0.7);
 }
 
 .book:hover p {
@@ -560,4 +562,37 @@ section {
 
 .go-to-dashboard-button:hover {
   background: #4320df;
+}
+
+.star-btn,
+.read-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  color: white;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.read-btn {
+  top: 40px;
+  left: 10px;
+}
+
+.star-btn,
+.read-btn {
+  pointer-events: auto;
+}
+
+.star-btn:hover,
+.read-btn:hover {
+  filter: brightness(0.85);
+}
+
+.star-btn:active,
+.read-btn:active {
+  filter: brightness(0.7);
 }
