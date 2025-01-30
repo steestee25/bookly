@@ -545,3 +545,19 @@ section {
 .rating-selector input {
   margin-right: 5px;
 }
+
+.go-to-dashboard-button {
+  background: #5F41E4;
+  color: white;
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-top: 10px;
+}
+
+.go-to-dashboard-button:hover {
+  background: #4320df;
+}

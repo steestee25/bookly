@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 
 interface Review {
@@ -19,9 +19,11 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const [editing, setEditing] = useState<boolean>(false);
   const [searchText, setSearchText] = useState<string>('');
   const [filteredReviews, setFilteredReviews] = useState<Review[]>([]);
+  const [fetchError, setFetchError] = useState<boolean>(false);
 
   const token = localStorage.getItem('authToken');
   const username = localStorage.getItem('username');
+  const navigate = useNavigate();
 
   if (!bookId || !username) {
     return <div>Error: Missing bookId or username.</div>;
@@ -33,6 +35,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
         const bookRes = await fetch(`http://books-postgres-svc:3000/api/book/${bookId}`, {
           headers: { Authorization: token || '' },
         });
+        if (!bookRes.ok) throw new Error('Book not found');
         const bookData = await bookRes.json();
 
         const authorRes = await fetch(`http://books-postgres-svc:3000/api/author/${bookData.author}`, {
@@ -53,6 +56,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
         });
       } catch (error) {
         console.error('Error fetching book details:', error);
+        setFetchError(true);
       }
     };
 
@@ -87,7 +91,6 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const handleNewReviewChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setNewReview(e.target.value);
   };
-
 
   const handleCreateReview = async () => {
     if (!newReview.trim()) return;
@@ -157,12 +160,24 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
       );
       setFilteredReviews(filtered);
     }
-  };  
+  };
+
+  if (fetchError) {
+    return (
+      <div className="dashboard-container">
+      <Navbar onLogout={onLogout} />
+        <div className="error-page">
+          <h2>The book was not found</h2>
+          <button className="go-to-dashboard-button" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">
       <Navbar onLogout={onLogout} />
-  
+
       <div className="book-page-container">
         <div className="book-header">
           <img src={book?.coverUrl} alt="Book cover" className="book-cover" />
@@ -171,7 +186,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
             <p className="book-author">By {book?.author}</p>
           </div>
         </div>
-  
+
         <div className="actions-container" style={{ display: 'flex', gap: '1rem' }}>
           {!userReview && !editing && (
             <div className="new-review">
@@ -202,7 +217,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
               </button>
             </div>
           )}
-  
+
           {editing && (
             <div className="edit-review">
               <h4>Edit Review</h4>
@@ -234,7 +249,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
               </button>
             </div>
           )}
-  
+
           <div className="search-reviews">
             <h4>Search Reviews</h4>
             <input
@@ -247,7 +262,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
             <button onClick={handleSearch} className="submit-review-button">Search</button>
           </div>
         </div>
-  
+
         <div className="reviews-list">
           <h3>Reviews</h3>
           {filteredReviews.length > 0 ? (
@@ -273,7 +288,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
         </div>
       </div>
     </div>
-  );  
+  );
 };
 
 export default BookPage;
