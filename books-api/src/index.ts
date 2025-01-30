@@ -151,6 +151,9 @@ app.post("/api/books", security.Middleware.authenticateJWT, async (req: Request,
       if (results.rowCount == 0) {
         OL.get_work(workID).then(work => {
           OL.get_editions(workID).then(editions => {
+            if (work.coverId == "" && editions.covers.length > 0) {
+              work.coverId = editions.covers[0];
+            }
             DB.ensure_author_exist(work.author)
             .then(() => DB.insert_book_into_db(work))
             .then(() => DB.insert_isbns_into_db(work.id, editions))

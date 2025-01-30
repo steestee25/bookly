@@ -17,11 +17,13 @@ export interface OLAuthor {
 
 export interface OLEditions {
   isbns: String[];
+  covers: String[];
 };
 
 export interface OLEditionEntry {
   isbn_13: String[],
-  isbn_10: String[]
+  isbn_10: String[],
+  covers: String[]
 };
 
 export interface OLSearch {
@@ -81,6 +83,7 @@ export default {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/works/${workID}.json`;
       const reply_json = await Cache.json_request(url);
+      console.log(reply_json);
       const obj = {
         'id': workID,
         'title': reply_json["title"],
@@ -115,7 +118,8 @@ export default {
       const url = `https://openlibrary.org/works/${workID}/editions.json`;
       const reply_json = await Cache.json_request(url);
       if (reply_json["entries"] !== undefined) {
-        let isbns: Map<String, Number> = new Map<String, Number>;
+        let isbns: Map<String, number> = new Map<String, number>;
+        let covers: Map<String, number> = new Map<String, number>;
         reply_json["entries"].map((entry: OLEditionEntry) => {
           if (entry.isbn_13 !== undefined) {
             entry.isbn_13.map(isbn => isbns.set(isbn, 0));
@@ -123,12 +127,16 @@ export default {
           if (entry.isbn_10 !== undefined) {
             entry.isbn_10.map(isbn => isbns.set(isbn, 0));
           }
+          if (entry.covers !== undefined && entry.covers.length> 0) {
+            entry.covers.map(cover_id => covers.set(cover_id, 0));
+          }
         });
-        let result: String[] = [];
-        isbns.forEach((_, key: String) => result.push(key));
-        acc({'isbns': result});
+        let result: OLEditions = {isbns: [], covers: []};
+        isbns.forEach((_, key: String) => result.isbns.push(key));
+        covers.forEach((_, key: String) => result.covers.push(key));
+        acc(result);
       } else {
-        acc({'isbns': []});
+        acc({isbns: [], covers: []});
       }
     });
   },
