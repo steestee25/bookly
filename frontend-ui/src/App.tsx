@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Login from './components/Login';
-//import Signup from './components/Signup';
+import Signup from './components/Signup';
 import Dashboard from './components/Dashboard';
 import BookPage from './components/BookPage';
 import SearchPage from './components/SearchPage';
@@ -23,13 +23,9 @@ const App = () => {
     setIsAuthenticated(true);
   };
 
-  /*const handleSignup = (token: string) => {
-    localStorage.setItem('authToken', token);
-    setIsAuthenticated(true);
-  };*/
-
   const handleLogout = () => {
     localStorage.removeItem('authToken');
+    localStorage.removeItem('username');
     setIsAuthenticated(false);
   };
 
@@ -42,13 +38,15 @@ const App = () => {
       <Routes>
         <Route
           path="/"
-          element={
-            isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />
-          }
+          element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/login"
           element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login onLogin={handleLogin} />}
+        />
+        <Route
+          path="/signup"
+          element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Signup />}
         />
         <Route
           path="/dashboard"
@@ -72,9 +70,3 @@ const App = () => {
 };
 
 export default App;
-/*
-<Route
-          path="/signup"
-          element={<Signup onSignup={handleSignup} />}
-        />
-*/
