@@ -21,8 +21,8 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const [filteredReviews, setFilteredReviews] = useState<Review[]>([]);
   const [fetchError, setFetchError] = useState<boolean>(false);
 
-  const token = localStorage.getItem('authToken');
-  const username = localStorage.getItem('username');
+  const token = sessionStorage.getItem('authToken');
+  const username = sessionStorage.getItem('username');
   const navigate = useNavigate();
 
   if (!bookId || !username) {

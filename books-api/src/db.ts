@@ -45,7 +45,7 @@ export default {
 
   insert_book_into_db: (work: OLBook): Promise<void> => {
     return new Promise((acc, rej) => {
-      pool.query("INSERT INTO books (id, title, author, cover_id) VALUES ($1, $2, $3, $4)", [work.id, work.title, work.author, work.cover_id], (error, results) => {
+      pool.query("INSERT INTO books (id, title, author, cover_id) VALUES ($1, $2, $3, $4)", [work.id, work.title, work.author, work.coverId], (error, results) => {
         if (error) {
           rej(error);
         } else {

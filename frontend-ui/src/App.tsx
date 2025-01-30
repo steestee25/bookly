@@ -11,7 +11,8 @@ const App = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('authToken');
+    sessionStorage;
+    const token = sessionStorage.getItem('authToken');
     if (token) {
       setIsAuthenticated(true);
     }
@@ -19,13 +20,13 @@ const App = () => {
   }, []);
 
   const handleLogin = (token: string) => {
-    localStorage.setItem('authToken', token);
+    sessionStorage.setItem('authToken', token);
     setIsAuthenticated(true);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('username');
+    sessionStorage.removeItem('authToken');
+    sessionStorage.removeItem('username');
     setIsAuthenticated(false);
   };
 
@@ -57,7 +58,7 @@ const App = () => {
           element={isAuthenticated ? <BookPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
         <Route
-          path="/search/:query"
+          path="/search"
           element={isAuthenticated ? <SearchPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
         <Route

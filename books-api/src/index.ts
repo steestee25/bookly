@@ -90,6 +90,7 @@ app.get("/api/books", async (req: Request, res: Response) => {
   const author_id = req.query['author_id'];
   const isbn = req.query['isbn'];
   const topic_id = req.query['topic_id'];
+  const q = req.query['q'];
 
   if(title) where_clauses.push(`books.title = '${title}'`);
   if(author_id) {
@@ -103,6 +104,9 @@ app.get("/api/books", async (req: Request, res: Response) => {
   if(topic_id) {
     tables.push(['book_topics', 'books.id = book_topics.book_id']);
     where_clauses.push(`book_topics.topic_id = ${topic_id}`);
+  }
+  if (q) {
+    where_clauses.push(`books.title LIKE '%${q}%'`);
   }
   
   const query = 'SELECT DISTINCT books.* FROM books'
@@ -168,7 +172,9 @@ app.get("/api/search", (req: Request, res: Response) => {
     'author': req.query['author'] as String,
     'isbn': req.query['isbn'] as String,
     'q': req.query['q'] as String,
-  }).then(works => res.json(works));
+  }).then(works => {
+    res.json(works);
+  });
 }); 
 
 app.get("/api/topics", (req: Request, res: Response) => {

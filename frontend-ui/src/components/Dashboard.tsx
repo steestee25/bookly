@@ -22,16 +22,16 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
   const [recommendedBooks, setRecommendedBooks] = useState<Book[]>([]);
   const [loadingBooks, setLoadingBooks] = useState(true);
   const [loadingRecommendations, setLoadingRecommendations] = useState(true);
-  const token = localStorage.getItem('authToken');
+  const token = sessionStorage.getItem('authToken');
 
   useEffect(() => {
     if (!token) return;
 
     const fetchBooks = async () => {
       try {
-        const username = localStorage.getItem('username');
+        const username = sessionStorage.getItem('username');
         if (!username) {
-          console.error('No username found in localStorage');
+          console.error('No username found in sessionStorage');
           setLoadingBooks(false);
           return;
         }
@@ -89,9 +89,9 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
     const fetchRecommendations = async () => {
       try {
-        const username = localStorage.getItem('username');
+        const username = sessionStorage.getItem('username');
         if (!username) {
-          console.error('No username found in localStorage');
+          console.error('No username found in sessionStorage');
           setLoadingRecommendations(false);
           return;
         }
@@ -161,7 +161,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       updatedBook[type] = !updatedBook[type];
       setBooks(updatedBooks);
       
-      const username = localStorage.getItem('username');
+      const username = sessionStorage.getItem('username');
       if (username) {
         const response = await fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
           method: 'PUT',

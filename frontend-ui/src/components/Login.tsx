@@ -58,8 +58,8 @@ const Login = ({ onLogin }: LoginProps) => {
       }
   
       const data = await response.json();
-      localStorage.setItem('authToken', data.token);
-      localStorage.setItem('username', username);
+      sessionStorage.setItem('authToken', data.token);
+      sessionStorage.setItem('username', username);
       onLogin(data.token);
     } catch (error) {
       setErrorMessage('Login failed. Please check your credentials and try again.');

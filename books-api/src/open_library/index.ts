@@ -5,7 +5,8 @@ export interface OLBook {
   id: String;
   title: String;
   author: String;
-  cover_id: String;
+  authorName: String;
+  coverId: String;
   topics: String[];
 };
 
@@ -33,8 +34,8 @@ export interface OLSearch {
 export interface OLSearchEntry {
   key: String,
   title: String,
-  author_key: String,
-  author_name: String,
+  author_key: String[],
+  author_name: String[],
   cover_i: String,
   subjects: String[]
 };
@@ -84,7 +85,8 @@ export default {
         'id': workID,
         'title': reply_json["title"],
         'author': extract_author(reply_json["authors"]),
-        'cover_id': first_or_nil(reply_json["covers"]),
+        'authorName': '',
+        'coverId': first_or_nil(reply_json["covers"]),
         'topics': reply_json["subjects"]||[]
       };
       acc(obj);
@@ -150,10 +152,11 @@ export default {
       let books: OLBook[] = [];
       reply_json["docs"].map((entry: OLSearchEntry) => {
         books.push({
-          'id': entry.key,
+          'id': entry.key.split('/')[2],
           'title': entry.title,
-          'author': entry.author_name,
-          'cover_id': entry.cover_i,
+          'authorName': ((entry.author_name && entry.author_name.length > 0) ? entry.author_name[0] : ""),
+          'author': ((entry.author_key && entry.author_key.length > 0) ? entry.author_key[0] : ""),
+          'coverId': entry.cover_i,
           'topics': entry.subjects
         });
       })

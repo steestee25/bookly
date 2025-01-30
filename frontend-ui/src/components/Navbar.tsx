@@ -12,7 +12,7 @@ const Navbar = ({ onLogout }: NavbarProps) => {
 
   const handleSearchClick = (query: string) => {
     if (query.trim() !== '') {
-      navigate(`/search/${query}`);
+      navigate(`/search?q=${query}`);
     }
   };
 
