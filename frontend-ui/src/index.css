@@ -578,8 +578,7 @@ section {
 }
 
 .read-btn {
-  top: 40px;
-  left: 10px;
+  top: 50px;
 }
 
 .star-btn,
@@ -595,4 +594,10 @@ section {
 .star-btn:active,
 .read-btn:active {
   filter: brightness(0.7);
+}
+
+.star-btn img,
+.read-btn img {
+  width: 30px;
+  height: 30px;
 }

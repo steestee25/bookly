@@ -203,14 +203,17 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                   <button
                     onClick={(e) => handleButtonClick(e, book.bookId, 'starred')}
                     className={`star-btn ${book.starred ? 'starred' : ''}`}
+                    title={book.starred ? "Remove from starred" : "Mark as starred"}
                   >
-                    ⭐
+                    <img src={book.starred ? './src/icons/true_star.png' : './src/icons/false_star.png'} alt="Star icon" />
                   </button>
+
                   <button
                     onClick={(e) => handleButtonClick(e, book.bookId, 'read')}
                     className={`read-btn ${book.read ? 'read' : ''}`}
+                    title={book.read ? "I did not read this" : "I read this"}
                   >
-                    ✅
+                    <img src={book.read ? './src/icons/true_book.png' : './src/icons/false_book.png'} alt="Book icon" />
                   </button>
                 </div>
               ))}
