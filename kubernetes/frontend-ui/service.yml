@@ -6,4 +6,4 @@ spec:
   selector:
     app.kubernetes.io/name: frontend-ui
   ports:
-    - port: 3000
+    - port: 80
