@@ -4,15 +4,13 @@ WORKDIR /tmp
 ENV NODE_ENV=development
 COPY . .
 RUN rm -rf ./dist
+RUN rm -rf .env
 RUN npm install
 RUN npm run build
+RUN cp error-pages/*.html ./dist
 
 # Dist image
-FROM node:23-bookworm-slim AS frontend-ui-runner
-WORKDIR /app
-ENV NODE_ENV=production
-COPY package.json .
-COPY --from=frontend-ui-builder /tmp/dist ./dist
-RUN npm install
-EXPOSE 3000
-CMD ["npm", "start"]
+FROM nginx AS frontend-ui-runner
+COPY --from=frontend-ui-builder /tmp/dist /usr/share/nginx/html
+COPY --from=frontend-ui-builder /tmp/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80

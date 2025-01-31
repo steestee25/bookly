@@ -2,12 +2,14 @@ import dotenv from "dotenv";
 dotenv.config();
 import express, { Express, Request, Response } from "express";
 import bodyParser from 'body-parser';
-import DB, { User } from "./db";
+import DB, { User, user_from_object } from "./db";
 import expressListEndpoints from 'express-list-endpoints';
 import security from './security';
 import {StatusCodes} from 'http-status-codes';
 
 const app: Express = express();
+const cors = require('cors');
+app.use(cors());
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
@@ -27,6 +29,28 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
       message: 'Login successful', 
       token, 
       isAdmin: user.admin 
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/renew
+app.post("/api/renew", security.Middleware.authenticateJWT, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const payload = req.user;
+    if (payload === undefined) {
+      throw Error();
+    }
+    const username = payload.username;
+    const admin = payload.admin;
+
+    const token = security.Generate.userJwt(username, admin);
+    res.json({ 
+      message: 'Renewal successful', 
+      token, 
+      isAdmin: admin 
     });
   } catch (error) {
     console.error(error);
@@ -82,7 +106,7 @@ async function create_user(req: Request, res: Response, user: User) {
 
 // POST /api/users
 app.post("/api/users", async (req: Request, res: Response) => {
-  const user: User = req.body;
+  const user: User = user_from_object(req.body);
 
   if (user.admin) {
     security.Middleware.authenticateJWT(req, res, () => {

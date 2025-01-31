@@ -78,6 +78,21 @@ export default {
       });
     });
   },
+  getReadingOfUser: (userId: String, bookId: String): Promise<UserBook> => {
+    return new Promise((acc, rej) => {
+      pool.query("SELECT * FROM bookshelfs WHERE user_id=$1 AND book_id=$2", [userId, bookId], (error, results) => {
+        if (error) {
+          rej(error);
+        } else {
+          if (results.rows.length > 0) {
+            acc(results.rows[0]);
+          } else {
+            rej();
+          }
+        }
+      });
+    });
+  },
   getBookOfUser: (userId: String, bookId: String): Promise<UserBook> => {
     return new Promise((acc, rej) => {
       pool.query("SELECT * FROM bookshelfs WHERE user_id=$1 AND book_id=$2", [userId, bookId], (error, results) => {
@@ -114,7 +129,7 @@ export default {
   },
   editBookInBookshelfOfUser: (userBook: UserBook): Promise<void> => {
     return new Promise((acc, rej) => {
-      pool.query("UPDATE bookshelfs SET read=$3 AND starred=$4 WHERE user_id=$1 AND book_id=$2", [userBook.userId, userBook.bookId, userBook.read, userBook.starred], (error, _) => {
+      pool.query("UPDATE bookshelfs SET read=$3, starred=$4 WHERE user_id=$1 AND book_id=$2", [userBook.userId, userBook.bookId, userBook.read, userBook.starred], (error, _) => {
         if (error) {
           rej(error);
         } else {
@@ -179,6 +194,18 @@ export default {
               acc();
             }
           });
+        }
+      });
+    });
+  },
+  editBookReviewFromUser: (review: Review): Promise<void> => {
+    console.log(review.score);
+    return new Promise((acc, rej) => {
+      pool.query("UPDATE reviews SET score=$3, comment=$4 WHERE user_id=$1 AND book_id=$2", [review.userId, review.bookId, review.score, review.comment], (error, _) => {
+        if (error) {
+          rej(error);
+        } else {
+          acc();
         }
       });
     });

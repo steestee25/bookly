@@ -1,4 +1,5 @@
 @all: \
+	frontend-ui/Makefile \
 	books-api/Makefile \
 	users-api/Makefile \
 	readings-api/Makefile \
@@ -15,6 +16,7 @@
 	readings-api/.env \
 	advices-api/.env \
 	olcache-api/.env \
+	frontend-ui/.env \
 	books-api/src/security.ts \
 	readings-api/src/security.ts \
 	advices-api/src/security.ts \
@@ -38,8 +40,17 @@
 %-postgres/Makefile: ./skel/postgres.Makefile
 	cp ./skel/postgres.Makefile $@
 
+%-redis/Makefile: ./skel/redis.Makefile
+	cp ./skel/redis.Makefile $@
+
 %-api/.env: ./skel/%.env
 	cp $^ $@
+
+%-ui/.env: ./skel/%.env
+	cp $^ $@
+
+frontend-ui/Makefile: skel/frontend.Makefile
+	cp skel/frontend.Makefile frontend-ui/Makefile
 
 start:
 	make -C advices-redis start
@@ -53,6 +64,7 @@ start:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start
 
 stop:
 	make -C books-postgres stop
@@ -66,6 +78,7 @@ stop:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 
 restart:
 	make -C books-postgres restart
@@ -79,6 +92,7 @@ restart:
 	make -C users-api restart
 	make -C readings-api restart
 	make -C advices-api restart
+	make -C frontend-ui restart
 
 reset:
 	make -C books-api stop
@@ -86,6 +100,7 @@ reset:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 	make -C books-postgres reset
 	make -C olcache-redis reset
 	make -C users-postgres reset
@@ -97,6 +112,7 @@ reset:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start
 
 softreset:
 	make -C books-api stop
@@ -104,6 +120,7 @@ softreset:
 	make -C users-api stop
 	make -C readings-api stop
 	make -C advices-api stop
+	make -C frontend-ui stop
 	# make -C books-postgres reset
 	# make -C olcache-redis reset
 	make -C users-postgres reset
@@ -115,3 +132,4 @@ softreset:
 	make -C users-api start
 	make -C readings-api start
 	make -C advices-api start
+	make -C frontend-ui start

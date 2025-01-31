@@ -5,7 +5,8 @@ export interface OLBook {
   id: String;
   title: String;
   author: String;
-  cover_id: String;
+  authorName: String;
+  coverId: String;
   topics: String[];
 };
 
@@ -16,11 +17,13 @@ export interface OLAuthor {
 
 export interface OLEditions {
   isbns: String[];
+  covers: String[];
 };
 
 export interface OLEditionEntry {
   isbn_13: String[],
-  isbn_10: String[]
+  isbn_10: String[],
+  covers: String[]
 };
 
 export interface OLSearch {
@@ -33,8 +36,8 @@ export interface OLSearch {
 export interface OLSearchEntry {
   key: String,
   title: String,
-  author_key: String,
-  author_name: String,
+  author_key: String[],
+  author_name: String[],
   cover_i: String,
   subjects: String[]
 };
@@ -80,11 +83,13 @@ export default {
     return new Promise(async (acc, rej) => {
       const url = `https://openlibrary.org/works/${workID}.json`;
       const reply_json = await Cache.json_request(url);
+      console.log(reply_json);
       const obj = {
         'id': workID,
         'title': reply_json["title"],
         'author': extract_author(reply_json["authors"]),
-        'cover_id': first_or_nil(reply_json["covers"]),
+        'authorName': '',
+        'coverId': first_or_nil(reply_json["covers"]),
         'topics': reply_json["subjects"]||[]
       };
       acc(obj);
@@ -113,7 +118,8 @@ export default {
       const url = `https://openlibrary.org/works/${workID}/editions.json`;
       const reply_json = await Cache.json_request(url);
       if (reply_json["entries"] !== undefined) {
-        let isbns: Map<String, Number> = new Map<String, Number>;
+        let isbns: Map<String, number> = new Map<String, number>;
+        let covers: Map<String, number> = new Map<String, number>;
         reply_json["entries"].map((entry: OLEditionEntry) => {
           if (entry.isbn_13 !== undefined) {
             entry.isbn_13.map(isbn => isbns.set(isbn, 0));
@@ -121,12 +127,16 @@ export default {
           if (entry.isbn_10 !== undefined) {
             entry.isbn_10.map(isbn => isbns.set(isbn, 0));
           }
+          if (entry.covers !== undefined && entry.covers.length> 0) {
+            entry.covers.map(cover_id => covers.set(cover_id, 0));
+          }
         });
-        let result: String[] = [];
-        isbns.forEach((_, key: String) => result.push(key));
-        acc({'isbns': result});
+        let result: OLEditions = {isbns: [], covers: []};
+        isbns.forEach((_, key: String) => result.isbns.push(key));
+        covers.forEach((_, key: String) => result.covers.push(key));
+        acc(result);
       } else {
-        acc({'isbns': []});
+        acc({isbns: [], covers: []});
       }
     });
   },
@@ -150,10 +160,11 @@ export default {
       let books: OLBook[] = [];
       reply_json["docs"].map((entry: OLSearchEntry) => {
         books.push({
-          'id': entry.key,
+          'id': entry.key.split('/')[2],
           'title': entry.title,
-          'author': entry.author_name,
-          'cover_id': entry.cover_i,
+          'authorName': ((entry.author_name && entry.author_name.length > 0) ? entry.author_name[0] : ""),
+          'author': ((entry.author_key && entry.author_key.length > 0) ? entry.author_key[0] : ""),
+          'coverId': entry.cover_i,
           'topics': entry.subjects
         });
       })

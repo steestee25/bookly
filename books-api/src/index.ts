@@ -10,6 +10,8 @@ import {StatusCodes} from 'http-status-codes';
 import security from './security';
 
 const app: Express = express();
+const cors = require('cors');
+app.use(cors());
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
@@ -64,7 +66,7 @@ app.get("/api/authors", async (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/author/:id", (req: Request, res: Response) => {
+app.get("/api/authors/:id", (req: Request, res: Response) => {
   DB.pool.query("SELECT * FROM authors WHERE id=$1", [req.params.id], (error, results) => {
     if (error) {
       res.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
@@ -88,6 +90,7 @@ app.get("/api/books", async (req: Request, res: Response) => {
   const author_id = req.query['author_id'];
   const isbn = req.query['isbn'];
   const topic_id = req.query['topic_id'];
+  const q = req.query['q'];
 
   if(title) where_clauses.push(`books.title = '${title}'`);
   if(author_id) {
@@ -101,6 +104,9 @@ app.get("/api/books", async (req: Request, res: Response) => {
   if(topic_id) {
     tables.push(['book_topics', 'books.id = book_topics.book_id']);
     where_clauses.push(`book_topics.topic_id = ${topic_id}`);
+  }
+  if (q) {
+    where_clauses.push(`books.title LIKE '%${q}%'`);
   }
   
   const query = 'SELECT DISTINCT books.* FROM books'
@@ -145,6 +151,9 @@ app.post("/api/books", security.Middleware.authenticateJWT, async (req: Request,
       if (results.rowCount == 0) {
         OL.get_work(workID).then(work => {
           OL.get_editions(workID).then(editions => {
+            if (work.coverId == "" && editions.covers.length > 0) {
+              work.coverId = editions.covers[0];
+            }
             DB.ensure_author_exist(work.author)
             .then(() => DB.insert_book_into_db(work))
             .then(() => DB.insert_isbns_into_db(work.id, editions))
@@ -166,7 +175,9 @@ app.get("/api/search", (req: Request, res: Response) => {
     'author': req.query['author'] as String,
     'isbn': req.query['isbn'] as String,
     'q': req.query['q'] as String,
-  }).then(works => res.json(works));
+  }).then(works => {
+    res.json(works);
+  });
 }); 
 
 app.get("/api/topics", (req: Request, res: Response) => {

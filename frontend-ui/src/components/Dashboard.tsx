@@ -1,0 +1,250 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Navbar from './Navbar';
+import apis from "../apis";
+import true_book_icon from "../icons/true_book.png";
+import false_book_icon from "../icons/false_book.png";
+import true_star_icon from "../icons/true_star.png";
+import false_star_icon from "../icons/false_star.png";
+
+interface DashboardProps {
+  onLogout: () => void;
+}
+
+interface Book {
+  bookId: string;
+  title: string;
+  author: string;
+  authorName: string;
+  coverUrl: string;
+  starred: boolean;
+  read: boolean;
+}
+
+const Dashboard = ({ onLogout }: DashboardProps) => {
+  const navigate = useNavigate();
+  const [books, setBooks] = useState<Book[]>([]);
+  const [recommendedBooks, setRecommendedBooks] = useState<Book[]>([]);
+  const [loadingBooks, setLoadingBooks] = useState(true);
+  const [loadingRecommendations, setLoadingRecommendations] = useState(true);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) return;
+
+    const fetchBooks = async () => {
+      try {
+        const username = sessionStorage.getItem('username');
+        if (!username) {
+          console.error('No username found in sessionStorage');
+          setLoadingBooks(false);
+          return;
+        }
+
+        const response = await fetch(`${apis.readings}/api/bookshelf/${username}`, {
+          headers: { Authorization: token },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch bookshelf data');
+
+        const bookshelf = await response.json();
+        if (bookshelf.length === 0) {
+          setBooks([]);
+          setLoadingBooks(false);
+          return;
+        }
+
+        const bookDetails = await Promise.all(
+          bookshelf.map(async (entry: { bookId: string, read: boolean, starred: boolean }) => {
+            const bookResponse = await fetch(`${apis.books}/api/book/${entry.bookId}`, {
+              headers: { Authorization: token },
+            });
+            const bookData = await bookResponse.json();
+
+            const authorResponse = await fetch(`${apis.books}/api/authors/${bookData.author}`, {
+              headers: { Authorization: token },
+            });
+            const authorData = await authorResponse.json();
+            const coverUrl = apis.coverUrl(bookData.coverId);
+
+            return {
+              bookId: bookData.id,
+              title: bookData.title,
+              author: bookData.author,
+              authorName: authorData.name,
+              coverUrl,
+              starred: entry.starred,
+              read: entry.read
+            };
+          })
+        );
+
+        setBooks(bookDetails);
+      } catch (error) {
+        console.error('Error fetching books:', error);
+      } finally {
+        setLoadingBooks(false);
+      }
+    };
+
+    const fetchRecommendations = async () => {
+      try {
+        const username = sessionStorage.getItem('username');
+        if (!username) {
+          console.error('No username found in sessionStorage');
+          setLoadingRecommendations(false);
+          return;
+        }
+
+        const response = await fetch(`${apis.advices}/api/advices/${username}`, {
+          headers: { Authorization: token },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch recommendations');
+
+        const recommendations = await response.json();
+        if (recommendations.length === 0) {
+          setRecommendedBooks([]);
+          setLoadingRecommendations(false);
+          return;
+        }
+
+        const recommendedDetails = await Promise.all(
+          recommendations.map(async (entry: { bookId: string }) => {
+            const bookResponse = await fetch(`${apis.books}/api/book/${entry.bookId}`, {
+              headers: { Authorization: token },
+            });
+            const bookData = await bookResponse.json();
+
+            const authorResponse = await fetch(`${apis.books}/api/authors/${bookData.author}`, {
+              headers: { Authorization: token },
+            });
+            const authorData = await authorResponse.json();
+            const coverUrl = apis.coverUrl(bookData.coverId);
+
+            return {
+              bookId: bookData.id,
+              title: bookData.title,
+              author: bookData.author,
+              authorName: authorData.name,
+              coverUrl,
+            };
+          })
+        );
+
+        setRecommendedBooks(recommendedDetails);
+      } catch (error) {
+        console.error('Error fetching recommended books:', error);
+      } finally {
+        setLoadingRecommendations(false);
+      }
+    };
+
+    fetchBooks();
+    fetchRecommendations();
+  }, []);
+
+  const handleBookClick = (bookId: string) => {
+    navigate(`/book/${bookId}`);
+  };
+
+  const handleButtonClick = async (event: React.MouseEvent, bookId: string, type: 'starred' | 'read') => {
+    const token = sessionStorage.getItem('authToken');
+    event.stopPropagation();
+    const updatedBooks = [...books];
+    const updatedBook = updatedBooks.find(book => book.bookId === bookId);
+    if (updatedBook) {
+      updatedBook[type] = !updatedBook[type];
+      setBooks(updatedBooks);
+      
+      const username = sessionStorage.getItem('username');
+      if (username) {
+        const response = await fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: token || '' },
+          body: JSON.stringify({
+            userId: username,
+            bookId,
+            read: updatedBook.read,
+            starred: updatedBook.starred,
+          }),
+        });
+
+        if (!response.ok) {
+          console.error('Error updating book status');
+        }
+      }
+    }
+  };
+
+  return (
+    <div className="dashboard-container">
+      <Navbar onLogout={onLogout} />
+
+      <div className="dashboard-content">
+        <section className="user-collection">
+          <h3>Your Collection</h3>
+          <br />
+          {loadingBooks ? (
+            <p>Loading...</p>
+          ) : books.length === 0 ? (
+            <p>No books in your collection.</p>
+          ) : (
+            <div className="book-list">
+              {books.map((book) => (
+                <div key={book.bookId} className="book" onClick={() => handleBookClick(book.bookId)}>
+                  <img src={book.coverUrl} alt={book.title} />
+                  <p>{book.title}</p>
+                  <small>{book.authorName}</small>
+                  <button
+                    onClick={(e) => handleButtonClick(e, book.bookId, 'starred')}
+                    className={`star-btn ${book.starred ? 'starred' : ''}`}
+                    title={book.starred ? "Remove from starred" : "Mark as starred"}
+                  >
+                    <img
+                      src={book.starred ? true_star_icon : false_star_icon}
+                      alt={book.starred ? "Starred" : "Not starred"}
+                    />
+                  </button>
+
+                  <button
+                    onClick={(e) => handleButtonClick(e, book.bookId, 'read')}
+                    className={`read-btn ${book.read ? 'read' : ''}`}
+                    title={book.read ? "I did not read this" : "I read this"}
+                  >
+                    <img
+                      src={book.read ? true_book_icon : false_book_icon}
+                      alt={book.read ? "Read" : "Not read"}
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="recommended-books">
+          <h3>Recommended for You</h3>
+          <br />
+          {loadingRecommendations ? (
+            <p>Loading...</p>
+          ) : recommendedBooks.length === 0 ? (
+            <p>No recommended books.</p>
+          ) : (
+            <div className="book-list">
+              {recommendedBooks.map((book) => (
+                <div key={book.bookId} className="book" onClick={() => handleBookClick(book.bookId)}>
+                  <img src={book.coverUrl} alt={book.title} />
+                  <p>{book.title}</p>
+                  <small>{book.authorName}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;

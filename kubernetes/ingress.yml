@@ -4,7 +4,7 @@ metadata:
   name: bookly-ingress
 spec:
   rules:
-    - host: elena-ethel-schlein.info
+    - host: frontend.bookly.info
       http:
         paths:
           - path: /
@@ -13,7 +13,7 @@ spec:
               service:
                 name: frontend-ui-svc
                 port:
-                  number: 3000
+                  number: 8080
     - host: books.bookly.info
       http:
         paths:

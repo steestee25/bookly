@@ -67,7 +67,7 @@ export class Middleware {
   // Middleware per verificare l'autorizzazione dell'utente
   static sameUserAsParameterOrAdmin(req: Request, res: Response, next: Function): void {
     const requestingUser = (req.user as { username: string }).username;
-    const requestedUserId = req.params.userid;
+    const requestedUserId = req.params.userId;
     if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
       res.status(StatusCodes.FORBIDDEN).json({ message: "Unauthorized access" });
       return;
@@ -78,7 +78,7 @@ export class Middleware {
   // Middleware per verificare l'autorizzazione dell'utente
   static sameUserAsBodyOrAdmin(req: Request, res: Response, next: Function): void {
     const requestingUser = (req.user as { username: string }).username;
-    const requestedUserId = req.body.userid;
+    const requestedUserId = req.body.userId;
     if (requestingUser !== requestedUserId && !(req.user as { admin: boolean }).admin) {
       res.status(StatusCodes.FORBIDDEN).json({ message: "Unauthorized access" });
       return;
