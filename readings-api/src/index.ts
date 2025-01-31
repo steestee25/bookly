@@ -7,6 +7,8 @@ import Endpoints from "./endpoints";
 import security from './security';
 
 const app: Express = express();
+const cors = require('cors');
+app.use(cors());
 app.use(bodyParser.json());
 const port = process.env.PORT || 3000;
 
@@ -14,6 +16,7 @@ app.post("/api/powerload/readings", security.Middleware.authenticateJWT, securit
 
 app.get("/api/bookshelf/:userId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, Endpoints.getBookshelfOfUser);
 app.post("/api/bookshelf/:userId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, Endpoints.addBookToUser);
+app.get("/api/bookshelf/:userId/:bookId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, Endpoints.getReadingOfUser);
 app.delete("/api/bookshelf/:userId/:bookId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, Endpoints.removeBookFromUser);
 app.put("/api/bookshelf/:userId/:bookId", security.Middleware.authenticateJWT, security.Middleware.sameUserAsParameterOrAdmin, Endpoints.editBookOfUser);
 

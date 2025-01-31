@@ -1,5 +1,6 @@
 import {createClient, RedisClientType, RedisModules, RedisFunctions, RedisScripts} from 'redis';
 import child_process from 'child_process';
+import fs from "fs";
 
 export class Cache {
   connectionString(): string {
@@ -28,19 +29,32 @@ export class Cache {
     return new Promise((acc, rej) => {
       this.get_client()
       .then(client => {
+        client.on("error", function(error) {
+          console.error(error);
+        });
         client.get(decoded_url)
         .then(obj => {
           if (obj === null) {
             const cache_path = (process.env.CACHE_PATH||"/tmp");
             const filepath = `${cache_path}/olcache-${encoded_url}.${format}`;
-            console.log(filepath);
+            console.log(`Caching ${filepath}`);
             this.download_file(decoded_url, filepath).then(() => {
               client.set(decoded_url, filepath)
               .then(() => acc(filepath))
               .catch(rej);
             }).catch(rej);
           } else {
-            acc(obj);
+            const filepath = obj;
+            if (!fs.existsSync(filepath)) {
+              console.log(`Caching ${filepath}`);
+              this.download_file(decoded_url, filepath).then(() => {
+                client.set(decoded_url, filepath)
+                .then(() => acc(filepath))
+                .catch(rej);
+              }).catch(rej);
+            } else {
+              acc(filepath);
+            }
           }
         })
         .catch(rej);

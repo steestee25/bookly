@@ -47,6 +47,19 @@ export interface User {
   preferences?: number[];  
 }
 
+export function user_from_object(obj: any): User {
+  return {
+    username: (obj.username || ""),
+    password: (obj.password || ""),
+    firstName: (obj.firstName || ""),
+    lastName: (obj.lastName || ""),
+    gender: (obj.gender || "Male"),
+    email: (obj.email || ""),
+    admin: (obj.admin || false),
+    preferences: (obj.preferences || [])
+  };
+}
+
 export interface UserPreferences {
   userId: String;
   topics: number[];

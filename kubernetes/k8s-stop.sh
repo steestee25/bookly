@@ -41,3 +41,4 @@ delete_type_A books
 delete_type_A users
 delete_type_A readings
 delete_type_C advices
+kubectl delete -f secrets/secret.yml
