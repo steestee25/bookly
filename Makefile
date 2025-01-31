@@ -133,3 +133,5 @@ softreset:
 	make -C readings-api start
 	make -C advices-api start
 	make -C frontend-ui start
+
+#pandoc GUIDE.md -f markdown-implicit_figures -o GUIDE.pdf

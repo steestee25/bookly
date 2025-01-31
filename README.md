@@ -1,15 +1,20 @@
 # cloud-computing-project-unimib
 
-Riassunto dei contenuti del deposito:
- - La cartella [`./books-api`](./books-api) contiene il microservizio `books-api` che si occupa di gestire i dati sui libri.
- - La cartella [`./books-postgres`](./books-postgres) contiene i file per replicare la base di dati del microservizio `books-api`.
- - La cartella [`./users-api`](./users-api) contiene il microservizio `users-api` che si occupa di gestire i dati degli utenti.
- - La cartella [`./users-postgres`](./users-postgres) contiene i file per replicare la base di dati del microservizio `users-api`.
- - La cartella [`./readings-api`](./readings-api) contiene il microservizio `readings-api` che si occupa di gestire gli scaffali virtuali privati degli utenti, incluse letture e recensioni.
- - La cartella [`./readings-postgres`](./readings-postgres) contiene i file per replicare la base di dati del microservizio `readings-api`.
- - La cartella [`./advices-api`](./advices-api) contiene il microservizio `advices-api` che si occupa di gestire i suggerimenti di lettura.
- - La cartella [`./advices-postgres`](./advices-postgres) contiene i file per replicare la base di dati del microservizio `advices-api`.
- - La cartella [`./frontend-ui`](./frontend-ui) contiene il microservizio `frontend-ui` che si occupa di gestire l'interfaccia utente e parlare con gli altri servizi.
- - La cartella [`./kubernetes`](./kubernetes) contiene tutti i file per l'automazione (di kubernetes e minikube) e per il dislocamento dei servizi sull'ammasso.
- - La cartella [`./scrum`](./scrum) contiene vari file utilizzati per la gestione di processi del progetto.
- - Il file [`./README.md`](./README.md) \`e il presente manifesto di deposito.
+Repository contents summary:
+- The [`./books-api`](./books-api) folder contains the `books-api` microservice that manages the data on books.
+- The [`./books-postgres`](./books-postgres) folder contains the files to replicate the database of the `books-api` microservice.
+- The [`./users-api`](./users-api) folder contains the `users-api` microservice that manages the data of the users.
+- The [`./users-postgres`](./users-postgres) folder contains the files to replicate the database of the `users-api` microservice.
+- The [`./readings-api`](./readings-api) folder contains the `readings-api` microservice that manages users' private virtual shelves, including readings and reviews.
+- The [`./readings-postgres`](./readings-postgres) folder contains the files to replicate the `readings-api` microservice database.
+- The [`./advices-api`](./advices-api) folder contains the `advices-api` microservice that manages reading suggestions.
+- The [`./advices-postgres`](./advices-postgres) folder contains the files to replicate the `advices-api` microservice database.
+- The [`./advices-redis`](./advices-redis) folder contains the files to replicate the `advices-api` microservice in-memory database (the BullMQ DB which is called that way for legacy reasons).
+- The [`./olcache-api`](./olcache-api) folder contains the `olcache-api` microservice that manages reading suggestions.
+- The [`./olcache-redis`](./olcache-redis) folder contains the files to replicate the `olcache-api` microservice in-memory database.
+- The [`./frontend-ui`](./frontend-ui) folder contains the `frontend-ui` microservice that is responsible for managing the user interface and talking to other services.
+- The [`./kubernetes`](./kubernetes) folder contains all the files for automation (of kubernetes and minikube) and for deploying services on the cluster.
+- The [`./scrum`](./scrum) folder contains various files used for managing project processes.
+- The [`./GUIDE.md`](./GUIDE.md) file contains a GUIDE on setup and running.
+- The [`./slides.pdf`](./slides.pdf) file contains slides for the presentation.
+- The [`./README.md`](./README.md) file is this repository manifest.

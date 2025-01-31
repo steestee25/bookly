@@ -10,4 +10,4 @@
 | GET /api/search | Searches Books over TPApi |
 | GET /api/topics | Returns Topic list |
 | GET /api/topic/:topic_id | Returns Topic details |
-|  |  |
+| GET /api | Returns a list of available endpoints. |

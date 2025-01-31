@@ -1,30 +1,40 @@
-# Automazione e Kubernetes
+# Automation and Kubernetes
 
-# Configurazioni
+# Configurations
 
-Riassunto delle configurazioni:
-- Il fascicolo [`./ingress.yml`](./ingress.yml) contiene la dichiarazione dell'ingresso dei servizi per il super dominio `bookly.info`.
-- La cartella [`./frontend-ui`](./frontend-ui) contiene la configurazione per il microservizio `frontend-ui`.
-- La cartella [`./books-api`](./books-api) contiene la configurazione per il microservizio `books-api`.
-- La cartella [`./books-postgres`](./books-postgres) contiene la configurazione della base di dati pel microservizio `books-api`.
-- La cartella [`./users-api`](./users-api) contiene la configurazione per il microservizio `users-api`.
-- La cartella [`./users-postgres`](./users-postgres) contiene la configurazione della base di dati pel microservizio `users-api`.
-- La cartella [`./readings-api`](./readings-api) contiene la configurazione per il microservizio `readings-api`.
-- La cartella [`./readings-postgres`](./readings-postgres) contiene la configurazione della base di dati pel microservizio `readings-api`.
-- La cartella [`./advices-api`](./advices-api) contiene la configurazione per il microservizio `advices-api`.
-- La cartella [`./advices-postgres`](./advices-postgres) contiene la configurazione della base di dati pel microservizio `advices-api`.
-- La cartella [`./advices-redis`](./advices-redis) contiene la configurazione di Redis pel microservizio `advices-api`.
+Configurations summary:
+- The [`./ingress.yml`](./ingress.yml) file contains the service entry declaration for the super domain `bookly.info`, which are self explanatory:
+  - `frontend.bookly.info`
+  - `books.bookly.info`
+  - `users.bookly.info`
+  - `readings.bookly.info`
+  - `advices.bookly.info`
+  - (an ingress for the `olcache-api` isn't required as it's hidden behind the `books-api` abstraction)
+- The [`./frontend-ui`](./frontend-ui) folder contains the configuration for the `frontend-ui` microservice.
+- The [`./books-api`](./books-api) folder contains the configuration for the `books-api` microservice.
+- The [`./books-postgres`](./books-postgres) folder contains the database configuration for the `books-api` microservice.
+- The [`./users-api`](./users-api) folder contains the configuration for the `users-api` microservice.
+- The [`./users-postgres`](./users-postgres) folder contains the database configuration for the `users-api` microservice.
+- The [`./readings-api`](./readings-api) folder contains the configuration for the `readings-api` microservice.
+- The [`./readings-postgres`](./readings-postgres) folder contains the database configuration for the `readings-api` microservice.
+- The [`./advices-api`](./advices-api) folder contains the configuration for the `advices-api` microservice.
+- The [`./advices-postgres`](./advices-postgres) folder contains the database configuration for the `advices-api` microservice.
+- The [`./advices-redis`](./advices-redis) folder contains the Redis configuration for the `advices-api` microservice.
+- The [`./olcache-api`](./olcache-api) folder contains the configuration for the `olcache-api` microservice.
+- The [`./olcache-redis`](./olcache-redis) folder contains the Redis configuration for the `olcache-api` microservice.
 
-# Listati
+# Scripts
 
-Kubernetes non deve tirare giu' le immagini dal registro, ma deve averle a disposizione in locale. Ragion per cui e' necessario costruire le immagini dentro l'ambiente di *minikube*, ovvero si utilizza il comando `eval $(minikube docker-env)` per entrare nell'ambiente e quindi diventa possibile entrare nelle sotto cartelle e costruire le immagini. Per ragioni di praticita' sono stati creati degli script per automatizzare i processi. 
+Kubernetes could pull down the images from the registry, but we may have them available locally.
+This is why it is possible to build the images inside the *minikube* environment, that is, the `eval $(minikube docker-env)` command is used to enter the environment and then it becomes possible to enter the subfolders and build the images.
+For practical reasons, scripts have been created to automate the processes.
 
-Sono definiti i seguenti listati di automazione:
- - Il listato [`./k8s-start.sh`](./k8s-start.sh) carica tutti i servizi nell'ammasso avviandoli.
- - Il listato [`./k8s-status.sh`](./k8s-status.sh) visualizza lo stato dell'ingresso.
- - Il listato [`./k8s-stop.sh`](./k8s-stop.sh) rimuove tutti i servizi dall'ammasso.
- - Il listato [`./mk-build.sh`](./mk-build.sh) costruisce le immagini nell'ambiente di minikube.
- - Il listato [`./mk-clean.sh`](./mk-clean.sh) elimina l'istanza di minikube.
- - Il listato [`./mk-start.sh`](./mk-start.sh) inizializza l'istanza di minikube.
- - Il listato [`./mk-stop.sh`](./mk-stop.sh) ferma l'istanza di minikube.
- - Il listato [`./mk-reset.sh`](./mk-reset.sh) riavvia minikube eliminando tutto quello che c'e' (include la fase di costruzione delle immagini).
+The following automation listings are defined:
+- The [`./k8s-start.sh`](./k8s-start.sh) script loads all the services in the cluster by starting them.
+- The [`./k8s-status.sh`](./k8s-status.sh) script displays the entry status.
+- The [`./k8s-stop.sh`](./k8s-stop.sh) script removes all services from the cluster.
+- The [`./mk-build.sh`](./mk-build.sh) script builds images in the minikube environment.
+- The [`./mk-clean.sh`](./mk-clean.sh) script deletes the minikube instance.
+- The [`./mk-start.sh`](./mk-start.sh) script initializes the minikube instance.
+- The [`./mk-stop.sh`](./mk-stop.sh) script stops the minikube instance.
+- The [`./mk-reset.sh`](./mk-reset.sh) script restarts minikube, deleting everything (including the image build phase).

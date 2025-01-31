@@ -1,13 +1,6 @@
-# Books Service
+# Olcache Service
 
 | API | Desc |
 | --- | --- |
-| GET /api/authors | Returns Author list |
-| GET /api/author/:id | Returns Author details |
-| GET /api/books | Returns Book list |
-| GET /api/book/:id | Returns Book details |
-| POST /api/books | Curls TPApi to create the book described by Open Library ID (of Work) |
-| GET /api/search | Searches Books over TPApi |
-| GET /api/topics | Returns Topic list |
-| GET /api/topic/:topic_id | Returns Topic details |
-|  |  |
+| GET /api/cache/:format/:encoded_url | Interced for GETting the <:encoded_url> page in <:format> (usually jpg, json ...). The encoding is a base64 one with '/' replaced by '-' for obvious reasons. |
+| GET /api | Returns a list of available endpoints. |
