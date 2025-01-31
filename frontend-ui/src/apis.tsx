@@ -21,5 +21,21 @@ export default {
       return `${BOOKS_API_ENDPOINT}/api/covers/${coverId}`;
     }
     return no_book_cover;
+  },
+  renew: (token: string): Promise<string> => {
+    return new Promise((acc, rej) => {
+      fetch(`${USERS_API_ENDPOINT}/api/renew`, {
+        method: 'POST',
+        headers: {
+          'Authorization': token
+        }
+      }).then(res => {
+        if (res.ok) {
+          res.json().then(body => acc(body.token));
+        } else {
+          rej();
+        }
+      }).catch(rej);
+    });
   }
 };

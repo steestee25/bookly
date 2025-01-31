@@ -5,15 +5,25 @@ import Signup from './components/Signup';
 import Dashboard from './components/Dashboard';
 import BookPage from './components/BookPage';
 import SearchPage from './components/SearchPage';
+import TokenWorker from "./workers/token?worker";
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const worker = new TokenWorker();
+
+  worker.onmessage = (e) => {
+    const token = e.data.token;
+    if (sessionStorage.getItem('authToken')) {
+      sessionStorage.setItem('authToken', token);
+    }
+  }
 
   useEffect(() => {
     sessionStorage;
     const token = sessionStorage.getItem('authToken');
     if (token) {
+      worker.postMessage({token: token});
       setIsAuthenticated(true);
     }
     setIsLoading(false);
@@ -21,6 +31,7 @@ const App = () => {
 
   const handleLogin = (token: string) => {
     sessionStorage.setItem('authToken', token);
+    worker.postMessage({token: token});
     setIsAuthenticated(true);
   };
 

@@ -27,9 +27,9 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
   const [recommendedBooks, setRecommendedBooks] = useState<Book[]>([]);
   const [loadingBooks, setLoadingBooks] = useState(true);
   const [loadingRecommendations, setLoadingRecommendations] = useState(true);
-  const token = sessionStorage.getItem('authToken');
 
   useEffect(() => {
+    const token = sessionStorage.getItem('authToken');
     if (!token) return;
 
     const fetchBooks = async () => {
@@ -142,13 +142,14 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
     fetchBooks();
     fetchRecommendations();
-  }, [token]);
+  }, []);
 
   const handleBookClick = (bookId: string) => {
     navigate(`/book/${bookId}`);
   };
 
   const handleButtonClick = async (event: React.MouseEvent, bookId: string, type: 'starred' | 'read') => {
+    const token = sessionStorage.getItem('authToken');
     event.stopPropagation();
     const updatedBooks = [...books];
     const updatedBook = updatedBooks.find(book => book.bookId === bookId);

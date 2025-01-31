@@ -36,6 +36,28 @@ app.post("/api/login", async (req: Request, res: Response): Promise<void> => {
   }
 });
 
+// POST /api/renew
+app.post("/api/renew", security.Middleware.authenticateJWT, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const payload = req.user;
+    if (payload === undefined) {
+      throw Error();
+    }
+    const username = payload.username;
+    const admin = payload.admin;
+
+    const token = security.Generate.userJwt(username, admin);
+    res.json({ 
+      message: 'Renewal successful', 
+      token, 
+      isAdmin: admin 
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: 'Internal server error' });
+  }
+});
+
 // GET /api/users
 app.get("/api/users", security.Middleware.authenticateJWT, security.Middleware.requireAdminAccess, async (req: Request, res: Response) => {
   try {
