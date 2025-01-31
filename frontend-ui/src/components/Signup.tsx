@@ -62,7 +62,7 @@ const Signup = () => {
     setError(null);
 
     try {
-      const response = await fetch("${apis.users}/api/users", {
+      const response = await fetch(`${apis.users}/api/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
