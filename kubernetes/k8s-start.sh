@@ -34,6 +34,7 @@ function apply_type_D() {
 }
 
 set -e
+kubectl apply -f secrets/secret.yml
 apply_type_A books
 apply_type_A users
 apply_type_A readings
