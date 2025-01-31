@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
+import apis from "../apis";
 
 interface RawBook {
   id: string,
@@ -57,7 +58,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const fetchBook = (bookId: string): Promise<RawBook> => {
     return new Promise((acc, rej) => {
       const token = sessionStorage.getItem('authToken');
-      fetch(`http://books-postgres-svc:3000/api/book/${bookId}`, {
+      fetch(`${apis.books}/api/book/${bookId}`, {
         headers: { Authorization: token || '' },
       }).then(res => {
         if (res.ok) {
@@ -75,7 +76,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const fetchAuthor = (authorId: string): Promise<RawAuthor> => {
     return new Promise((acc, rej) => {
       const token = sessionStorage.getItem('authToken');
-      fetch(`http://books-postgres-svc:3000/api/authors/${authorId}`, {
+      fetch(`${apis.books}/api/authors/${authorId}`, {
         headers: { Authorization: token || '' },
       }).then(res => {
         if (res.ok) {
@@ -93,7 +94,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const fetchReviews = (bookId: string): Promise<Review[]> => {
     return new Promise((acc, rej) => {
       const token = sessionStorage.getItem('authToken');
-      fetch(`http://readings-postgres-svc:3002/api/reviews/bybook/${bookId}`, {
+      fetch(`${apis.readings}/api/reviews/bybook/${bookId}`, {
         headers: { Authorization: token || '' },
       }).then(res => {
         if (res.ok) {
@@ -111,7 +112,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
   const fetchReading = (bookId: string): Promise<Reading> => {
     return new Promise((acc, rej) => {
       const token = sessionStorage.getItem('authToken');
-      fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+      fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
         headers: { Authorization: token || '' },
       }).then(res => {
         if (res.ok) {
@@ -145,7 +146,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
             id: bookId,
             title: rawBook.title,
             author: rawAuthor.name,
-            coverUrl: `http://books-postgres-svc:3000/api/covers/${rawBook.coverId}`,
+            coverUrl: apis.coverUrl(rawBook.coverId),
           });
           setReading(rawReading);
           acc();
@@ -172,7 +173,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
     if (!newReview.trim()) return;
     try {
       const reviewData = { userId: username, bookId, score: newScore, comment: newReview };
-      await fetch(`http://readings-postgres-svc:3002/api/reviews/byuser/${username}`, {
+      await fetch(`${apis.readings}/api/reviews/byuser/${username}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: token || '' },
         body: JSON.stringify(reviewData),
@@ -198,7 +199,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
 
     try {
       const updatedReview: Review = { ...userReview, score: newScore, comment: newReview };
-      await fetch(`http://readings-postgres-svc:3002/api/reviews/byuser/${username}/${bookId}`, {
+      await fetch(`${apis.readings}/api/reviews/byuser/${username}/${bookId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: token || '' },
         body: JSON.stringify(updatedReview),
@@ -216,7 +217,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
     const token = sessionStorage.getItem('authToken');
     if (!userReview) return;
     try {
-      await fetch(`http://readings-postgres-svc:3002/api/reviews/byuser/${username}/${bookId}`, {
+      await fetch(`${apis.readings}/api/reviews/byuser/${username}/${bookId}`, {
         method: 'DELETE',
         headers: { Authorization: token || '' },
       });
@@ -254,7 +255,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
 
   const addToCollected = () => {
     const token = sessionStorage.getItem('authToken');
-    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+    fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
       method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: token || '' },
     body: JSON.stringify({read: false, starred: false}),
@@ -273,7 +274,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
 
   const removeFromCollected = () => {
     const token = sessionStorage.getItem('authToken');
-    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+    fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
       method: 'DELETE',
     headers: { 'Content-Type': 'application/json', Authorization: token || '' },
     })
@@ -299,7 +300,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
 
   const toggleRead = () => {
     const token = sessionStorage.getItem('authToken');
-    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+    fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
       method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: token || '' },
     body: JSON.stringify({read: !reading.read})
@@ -318,7 +319,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
 
   const toggleStarred = () => {
     const token = sessionStorage.getItem('authToken');
-    fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+    fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
       method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: token || '' },
     body: JSON.stringify({starred: !reading.starred})

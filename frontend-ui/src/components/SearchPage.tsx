@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from './Navbar';
 import { useEffect, useState } from 'react';
+import apis from "../apis";
 
 interface Book {
   id: string,
@@ -26,7 +27,7 @@ const SearchPage = ({ onLogout }: SearchPageProps) => {
 
   const handleTplBookClick = (bookId: string) => {
     const token = sessionStorage.getItem("authToken");
-    fetch(`http://books-postgres-svc:3000/api/books`, {
+    fetch(`${apis.books}/api/books`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -44,14 +45,14 @@ const SearchPage = ({ onLogout }: SearchPageProps) => {
     const q = searchParams.get("q");
     if (q) {
       const token = sessionStorage.getItem("authToken");
-      fetch(`http://books-postgres-svc:3000/api/books?q=` + q, {
+      fetch(`${apis.books}/api/books?q=` + q, {
         headers: { Authorization: token || '' },
       }).then(res => res.json()).then((books: Book[]) => {
         setClusterBooks(books);
       }).catch(err => {
         console.log(err);
       });
-      fetch(`http://books-postgres-svc:3000/api/search?q=` + q, {
+      fetch(`${apis.books}/api/search?q=` + q, {
         headers: { Authorization: token || '' },
       }).then(res => res.json()).then((books: Book[]) => {
         setTplBooks(books);
@@ -71,7 +72,7 @@ const SearchPage = ({ onLogout }: SearchPageProps) => {
           <div className="book-list">
             {
             clusterBooks.map(book => {
-              const coverUrl = `http://books-postgres-svc:3000/api/covers/` + book.coverId;
+              const coverUrl = apis.coverUrl(book.coverId);
               return <div key={book.id} className="book" onClick={() => handleBookClick(book.id)}>
                 <img src={coverUrl} alt="<No cover>" />
                 <p>{book.title}</p>
@@ -86,7 +87,7 @@ const SearchPage = ({ onLogout }: SearchPageProps) => {
           <div className="book-list">
             {
             tplBooks.map(book => {
-              const coverUrl = `http://books-postgres-svc:3000/api/covers/` + book.coverId;
+              const coverUrl = apis.coverUrl(book.coverId);
               return <div key={book.id} className="book" onClick={() => handleTplBookClick(book.id)}>
                 <img src={coverUrl} alt="<No cover>" />
                 <p>{book.title}</p>

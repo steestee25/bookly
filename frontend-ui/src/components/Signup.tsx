@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import apis from "../apis";
 
 interface InputFieldProps {
   type: string;
@@ -61,7 +62,7 @@ const Signup = () => {
     setError(null);
 
     try {
-      const response = await fetch("http://users-postgres-svc:3001/api/users", {
+      const response = await fetch("${apis.users}/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

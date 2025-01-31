@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
+import apis from "../apis";
 
 interface DashboardProps {
   onLogout: () => void;
@@ -36,7 +37,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
           return;
         }
 
-        const response = await fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}`, {
+        const response = await fetch(`${apis.readings}/api/bookshelf/${username}`, {
           headers: { Authorization: token },
         });
 
@@ -51,21 +52,16 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
         const bookDetails = await Promise.all(
           bookshelf.map(async (entry: { bookId: string, read: boolean, starred: boolean }) => {
-            const bookResponse = await fetch(`http://books-postgres-svc:3000/api/book/${entry.bookId}`, {
+            const bookResponse = await fetch(`${apis.books}/api/book/${entry.bookId}`, {
               headers: { Authorization: token },
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/authors/${bookData.author}`, {
+            const authorResponse = await fetch(`${apis.books}/api/authors/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
-
-            const coverResponse = await fetch(`http://books-postgres-svc:3000/api/covers/${bookData.coverId}`, {
-              headers: { Authorization: token },
-            });
-            const coverBlob = await coverResponse.blob();
-            const coverUrl = URL.createObjectURL(coverBlob);
+            const coverUrl = apis.coverUrl(bookData.coverId);
 
             return {
               bookId: bookData.id,
@@ -96,7 +92,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
           return;
         }
 
-        const response = await fetch(`http://advices-postgres-svc:3003/api/advices/${username}`, {
+        const response = await fetch(`${apis.advices}/api/advices/${username}`, {
           headers: { Authorization: token },
         });
 
@@ -111,21 +107,16 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
 
         const recommendedDetails = await Promise.all(
           recommendations.map(async (entry: { bookId: string }) => {
-            const bookResponse = await fetch(`http://books-postgres-svc:3000/api/book/${entry.bookId}`, {
+            const bookResponse = await fetch(`${apis.books}/api/book/${entry.bookId}`, {
               headers: { Authorization: token },
             });
             const bookData = await bookResponse.json();
 
-            const authorResponse = await fetch(`http://books-postgres-svc:3000/api/authors/${bookData.author}`, {
+            const authorResponse = await fetch(`${apis.books}/api/authors/${bookData.author}`, {
               headers: { Authorization: token },
             });
             const authorData = await authorResponse.json();
-
-            const coverResponse = await fetch(`http://books-postgres-svc:3000/api/covers/${bookData.coverId}`, {
-              headers: { Authorization: token },
-            });
-            const coverBlob = await coverResponse.blob();
-            const coverUrl = URL.createObjectURL(coverBlob);
+            const coverUrl = apis.coverUrl(bookData.coverId);
 
             return {
               bookId: bookData.id,
@@ -163,7 +154,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       
       const username = sessionStorage.getItem('username');
       if (username) {
-        const response = await fetch(`http://readings-postgres-svc:3002/api/bookshelf/${username}/${bookId}`, {
+        const response = await fetch(`${apis.readings}/api/bookshelf/${username}/${bookId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: token || '' },
           body: JSON.stringify({

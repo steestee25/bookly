@@ -16,6 +16,7 @@
 	readings-api/.env \
 	advices-api/.env \
 	olcache-api/.env \
+	frontend-ui/.env \
 	books-api/src/security.ts \
 	readings-api/src/security.ts \
 	advices-api/src/security.ts \
@@ -43,6 +44,9 @@
 	cp ./skel/redis.Makefile $@
 
 %-api/.env: ./skel/%.env
+	cp $^ $@
+
+%-ui/.env: ./skel/%.env
 	cp $^ $@
 
 frontend-ui/Makefile: skel/frontend.Makefile

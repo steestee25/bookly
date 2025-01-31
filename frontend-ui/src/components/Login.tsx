@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import apis from "../apis";
 
 interface InputFieldProps {
   type: string;
@@ -45,7 +46,7 @@ const Login = ({ onLogin }: LoginProps) => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://users-postgres-svc:3001/api/login', {
+      const response = await fetch(`${apis.users}/api/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

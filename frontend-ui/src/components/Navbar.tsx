@@ -10,9 +10,9 @@ const Navbar = ({ onLogout }: NavbarProps) => {
 
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const handleSearchClick = (query: string) => {
-    if (query.trim() !== '') {
-      navigate(`/search?q=${query}`);
+  const handleSearchClick = () => {
+    if (searchQuery.trim() !== '') {
+      navigate(`/search?q=${searchQuery}`);
     }
   };
 
@@ -29,18 +29,12 @@ const Navbar = ({ onLogout }: NavbarProps) => {
         <span>User Profile</span>
       </div>
       <div className="search-bar">
-        <input 
-          type="text" 
-          placeholder="Search books..." 
-          value={searchQuery}
-          onChange={handleSearchChange}
-        />
-        <button 
-          onClick={() => handleSearchClick(searchQuery)}
-          disabled={searchQuery.trim() === ''}
-        >
-          Search
-        </button>
+        <form className="login-form" onSubmit={handleSearchClick}>
+          <input type="text" name="q" placeholder="Search books..." value={searchQuery} onChange={handleSearchChange} />
+          <button type="submit" disabled={searchQuery.trim() === ''}>
+            Search
+          </button>
+        </form>
       </div>
       <div className="logout">
         <button onClick={onLogout}>Log Out</button>
