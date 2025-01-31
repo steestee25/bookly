@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import apis from "../apis";
+import true_book_icon from "../icons/true_book.png";
+import false_book_icon from "../icons/false_book.png";
+import true_star_icon from "../icons/true_star.png";
+import false_star_icon from "../icons/false_star.png";
 
 interface DashboardProps {
   onLogout: () => void;
@@ -196,7 +200,10 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                     className={`star-btn ${book.starred ? 'starred' : ''}`}
                     title={book.starred ? "Remove from starred" : "Mark as starred"}
                   >
-                    <img src={book.starred ? '/src/icons/true_star.png' : '/src/icons/false_star.png'} alt="Star icon" />
+                    <img
+                      src={book.starred ? true_star_icon : false_star_icon}
+                      alt={book.starred ? "Starred" : "Not starred"}
+                    />
                   </button>
 
                   <button
@@ -204,7 +211,10 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                     className={`read-btn ${book.read ? 'read' : ''}`}
                     title={book.read ? "I did not read this" : "I read this"}
                   >
-                    <img src={book.read ? '/src/icons/true_book.png' : '/src/icons/false_book.png'} alt="Book icon" />
+                    <img
+                      src={book.read ? true_book_icon : false_book_icon}
+                      alt={book.read ? "Read" : "Not read"}
+                    />
                   </button>
                 </div>
               ))}

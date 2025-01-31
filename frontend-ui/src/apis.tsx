@@ -1,3 +1,5 @@
+import no_book_cover from "./icons/no_book_cover.png";
+
 const BOOKS_API_ENDPOINT = import.meta.env.VITE_BOOKS_API_ENDPOINT || "http://books.bookly.info";
 const USERS_API_ENDPOINT = import.meta.env.VITE_USERS_API_ENDPOINT || "http://users.bookly.info";
 const READINGS_API_ENDPOINT = import.meta.env.VITE_READINGS_API_ENDPOINT || "http://readings.bookly.info";
@@ -18,6 +20,6 @@ export default {
     if (coverId !== "") {
       return `${BOOKS_API_ENDPOINT}/api/covers/${coverId}`;
     }
-    return "/src/icons/no_book_cover.png";
+    return no_book_cover;
   }
 };

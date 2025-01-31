@@ -2,6 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import apis from "../apis";
+import true_sign_icon from "../icons/true_sign.png";
+import false_sign_icon from "../icons/false_sign.png";
+import true_book_icon from "../icons/true_book.png";
+import false_book_icon from "../icons/false_book.png";
+import true_star_icon from "../icons/true_star.png";
+import false_star_icon from "../icons/false_star.png";
 
 interface RawBook {
   id: string,
@@ -354,7 +360,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
           className="btn"
           title={reading.collected ? "I don't want this" : "I want this"}
           >
-          <img src={reading.collected ? '/src/icons/false_sign.png' : '/src/icons/true_sign.png'}
+          <img src={reading.collected ? false_sign_icon : true_sign_icon}
                alt={reading.collected ? "Added" : "Not added"} />
         </button>
         {reading.collected ? <button
@@ -362,7 +368,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
           className="btn"
           title={reading.starred ? "Remove from starred" : "Mark as starred"}
         >
-          <img src={reading.starred ? '/src/icons/true_star.png' : '/src/icons/false_star.png'}
+          <img src={reading.starred ? true_star_icon : false_star_icon}
                alt={reading.starred ? "Starred" : "Not Starred"} />
         </button> : ""}
         {reading.collected ? <button
@@ -370,7 +376,7 @@ const BookPage = ({ onLogout }: { onLogout: () => void }) => {
           className="btn"
           title={reading.read ? "I did not read this" : "I read this"}
           >
-          <img src={reading.read ? '/src/icons/true_book.png' : '/src/icons/false_book.png'}
+          <img src={reading.read ? true_book_icon : false_book_icon}
                alt={reading.read ? "Read" : "Not Read"} />
         </button> : ""}
 
