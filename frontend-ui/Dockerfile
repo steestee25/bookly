@@ -4,6 +4,7 @@ WORKDIR /tmp
 ENV NODE_ENV=development
 COPY . .
 RUN rm -rf ./dist
+RUN rm -rf .env
 RUN npm install
 RUN npm run build
 

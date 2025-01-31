@@ -13,7 +13,7 @@ spec:
               service:
                 name: frontend-ui-svc
                 port:
-                  number: 80
+                  number: 8080
     - host: books.bookly.info
       http:
         paths:
