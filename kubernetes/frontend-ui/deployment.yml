@@ -23,7 +23,6 @@ spec:
       containers:
         - name: frontend-ui
           image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/frontend-ui
-          imagePullPolicy: IfNotPresent
           ports:
           - name: http
             containerPort: 80

@@ -20,7 +20,6 @@ spec:
       containers:
         - name: users-postgres
           image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/users-postgres
-          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

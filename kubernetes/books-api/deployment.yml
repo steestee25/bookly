@@ -23,7 +23,6 @@ spec:
       containers:
         - name: books-api
           image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/books-api
-          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

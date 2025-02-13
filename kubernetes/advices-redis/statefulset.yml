@@ -20,7 +20,6 @@ spec:
       initContainers:
       - name: init-redis
         image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/advices-redis
-        imagePullPolicy: IfNotPresent
         command:
         - bash
         - "-c"
@@ -44,7 +43,6 @@ spec:
       containers:
       - name: redis
         image: registry.gitlab.com/frefolli/cloud-computing-project-unimib/advices-redis
-        imagePullPolicy: IfNotPresent
         command: ["redis-server"]
         args: ["/etc/redis.conf"]
         ports:
