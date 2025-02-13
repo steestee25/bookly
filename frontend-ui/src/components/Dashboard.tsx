@@ -182,6 +182,7 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       <Navbar onLogout={onLogout} />
 
       <div className="dashboard-content">
+        <p hidden={true}>I hate kubernetes!</p>
         <section className="user-collection">
           <h3>Your Collection</h3>
           <br />
