@@ -123,4 +123,4 @@ deploy:
     - tar cvf $DISTTAR $DISTDIR
     - gzip $DISTTAR
     - scp -P $SSH_PORT $DISTTARGZ $SSH_USER@$SSH_HOST:/home/$SSH_USER/$DISTTARGZ
-    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ && cd $DISTDIR/kubernetes && ./mk-start.sh && ./k8s-upgrade.sh"
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cd && rm -rf $DISTDIR && tar xvf $DISTTARGZ && cd $DISTDIR && ./mk-start.sh && ./k8s-upgrade.sh"
